@@ -1,8 +1,8 @@
 # Cantos
 
-**A personal-assistant operating system for Claude Code that builds itself for you in one conversation.**
+**A personal-assistant operating system for Claude Code that builds itself for you in one conversation — and refines itself the more you use it.**
 
-Cantos is an orchestrator that delegates every request to the right specialist assistant, each with its own brain file, tools, and workflows. Nothing is a black box. Every instruction is plain markdown you can read and edit. The first time you run it, Cantos interviews you and assembles a system tailored to your work, then routes each request to the assistant that owns that domain.
+Cantos is an orchestrator that delegates every request to the right specialist assistant, each with its own brain file, tools, and workflows. Nothing is a black box. Every instruction is plain markdown you can read and edit. The first time you run it, Cantos interviews you and assembles a system tailored to your work, then routes each request to the assistant that owns that domain. And it is built to sharpen over time rather than decay: each session can fold what it learned back into its own instructions, with guardrails that keep those instructions short instead of letting rules pile up.
 
 ```
                           You
@@ -112,6 +112,18 @@ Everything is markdown. Edit prose, and the system reads the change next session
 - **Rename or remove a starter assistant.** Do it during the first-run interview, or ask Cantos any time. Routing in `CLAUDE.md` and the registry are updated in the same pass.
 - **Change communication style.** Edit `.claude/rules/communication-style.md` (tone, formatting, emoji and em-dash discipline). It loads automatically every session.
 - **Register everything new.** Any new tool, workflow, sub-agent, skill, or reference gets a row in `registry/index.md` in the same edit. An unregistered artifact is one no assistant will find.
+
+---
+
+## It improves itself
+
+Most assistant setups decay as instructions pile up. Cantos is built to do the opposite — it gets sharper the more you use it.
+
+- **`/wrap` ends a session by updating the system.** It reviews what happened and folds genuine lessons into the right brain file, workflow, or rule, then commits. Nothing is padded; only real rules get recorded.
+- **Every correction routes through a decision tree, not a pile of notes.** A three-question test (`references/brain-file-architecture.md`) sends each lesson to its proper home — existing prose, a gate, a workflow, or a reference — so brain files stay short and adherent instead of bloating.
+- **The orchestrator owns its own structural health.** Cantos audits its instruction files for rot, migrates rules into prose, and prunes what is redundant. A clean system after a year has *fewer* loose rules than after a month.
+
+The result learns your preferences and tightens its own guardrails over time, while staying entirely in plain, reviewable markdown.
 
 ---
 
