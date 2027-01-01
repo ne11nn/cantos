@@ -51,6 +51,19 @@ The marker is the whole trigger. Delete it by hand and setup is considered done;
 
 ---
 
+## Run it in the cloud
+
+Cantos also runs on an always-on server, so it keeps working when your laptop is closed and you can talk to it from your phone. From your private copy on an Ubuntu or Debian server:
+
+```bash
+tools/cantos/cloud_setup.sh install   # git, tmux, cron and Claude Code, only what is missing
+tools/cantos/cloud_setup.sh start     # Cantos in a session that survives a dropped connection
+```
+
+The full guide covers phone access, scheduled jobs, security, and running with no server at all through Claude Code on the web: [`references/cloud-setup.md`](references/cloud-setup.md).
+
+---
+
 ## Privacy
 
 This system stores your personal context (`context/me.md`, `context/work.md`) and, if you use folio's voice features, your own writing samples and the style analysis derived from them (`references/writing-voice/`).

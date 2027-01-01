@@ -26,6 +26,7 @@ Check here before building anything new. If something viable already exists, loa
 | file_usage_audit.py | `tools/cantos/file_usage_audit.py` | cantos | all |
 | test_file_usage_audit.py | `tools/cantos/test_file_usage_audit.py` | cantos | cantos |
 | flux.py | `tools/cantos/flux.py` | cantos | all |
+| cloud_setup.sh | `tools/cantos/cloud_setup.sh` | cantos | all |
 | cite.py (install deps from `tools/folio/requirements.txt`) | `tools/folio/cite.py` | folio | folio |
 | serve.mjs | `tools/pylon/serve.mjs` | pylon | all |
 | screenshot.mjs | `tools/pylon/screenshot.mjs` | pylon | all |
@@ -119,6 +120,7 @@ On-demand knowledge. Most references don't auto-load — assistants must know to
 | wat-framework | `references/wat-framework.md` | Building a new workflow, assistant, or tool — separation of concerns | @-imported by cantos, pylon, folio (not lyren) | all |
 | doc-best-practices | `references/doc-best-practices.md` | Writing any new instruction file (brain, skill, workflow, sub-agent, template) | @-imported by every brain file | all |
 | gotchas | `references/gotchas.md` | Before working with Tailwind v4, Vercel, smplr, Tone.js, React event delegation, or any library that has bitten the system before | on-demand | pylon, all |
+| cloud-setup | `references/cloud-setup.md` | When running Cantos on a server, from a phone, on a schedule, or through Claude Code on the web | on-demand | cantos, all |
 | signs-of-ai-writing | `references/signs-of-ai-writing.md` | Running an AI-detection pass or humanizing flagged sentences | on-demand | folio |
 | writing-voice | `references/writing-voice/` | Drafting or humanizing in the user's voice — the synthesized per-register style profiles, samples, and analysis | on-demand | folio |
 | ui-anti-slop | `references/ui-anti-slop.md` | Any UI build, polish, or redesign — the canonical anti-slop ruleset (typography, color, layout, motion, states, content, icons, code quality, accessibility) | on-demand | pylon, all |
