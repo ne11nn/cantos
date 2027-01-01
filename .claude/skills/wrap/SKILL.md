@@ -1,223 +1,142 @@
 ---
 name: wrap
-description: Use when ending a session, wrapping up, or saying "session end", "wrap up", "update files". Reviews the conversation and updates brain files, workflows, registry, and decisions log based on what happened.
+description: 'Use when ending a session, when the session''s task is done and verified, or on "session end", "wrap up", "update files". Two modes: "/wrap" commits, pushes and tests the session''s branch so it is ready to merge; "/wrap full" also merges it to main and removes the worktree. Turns the session''s lessons into permanent fixes, records the session, then stops its background work.'
 ---
 
-## What This Skill Does
+# Wrap
 
-End-of-session review. You look at what happened this session, extract anything worth keeping, and update the right files. Then commit.
+The wrap ends a session. It turns what the session learned into permanent fixes, commits the work, and leaves nothing running. It is the self-improvement loop of Cantos: the other files get better because this step runs.
 
-`/wrap` is the authoritative end-of-session marker. The user invokes it only when the work is done, reviewed, and approved — never as a mid-session checkpoint. Treat this as the definitive close: the work is final, which licenses decisive consolidation. Don't tentatively jot what happened — lock in the wholistic patches that make this session's lessons permanent and stop their whole class from recurring.
+- **`/wrap`** prepares. The session's branch ends tested, pushed and ready to merge.
+- **`/wrap full`** also merges the branch to `main` and removes the worktree.
+- A session that worked on `main` directly does the same steps in both modes and skips step 7.
 
-This is the permanent record of the session. Do it right.
+Wrap when the work is done, reviewed and approved, never as a mid-session checkpoint. The user starts it. If `CLAUDE.md` has an auto-wrap section, that section says when you start it yourself and which mode to use. In both cases, a merge that deploys a live site needs the user's yes in that session.
 
----
+Size the wrap to the session. With nothing to record, skip steps 2 to 4, do the rest, and say that there was nothing to record. Do not write a lesson to fill the space.
 
-## Step 1 — Identify the Active Assistant
+The scope is the whole session: the user's corrections, your own work, and the work and reports of every sub-agent. After a compaction, review the summary too. Trust the disk over memory: check a claimed state with `grep`, `git log` or `ls` before you record it.
 
-Look at how this session started. Which assistant morphed in? Options:
+## 1. Health check
 
-- `folio` → brain file: `.assistants/folio/folio.md`
-- `lyren` → brain file: `.assistants/lyren/lyren.md`
-- `pylon` → brain file: `.assistants/pylon/pylon.md`
-- `cantos` (no morph) → no single brain file; update system-level files only
-- any assistant added during setup → its brain file at `.assistants/<name>/<name>.md`
+Run `python3 tools/cantos/system_health_check.py` from the main checkout. From a worktree, call the main checkout's copy by absolute path (`git worktree list` names it on its first line). A branch holds an old registry, so its copy can report files that `main` already registered.
 
----
+- Fix a FAIL or WARN that this session caused, and any FAIL on a file this session touched, before the commit. If the state is right and the check is wrong, fix the check and say why in the commit message.
+- Give any other FAIL one line in the report with its likely owner, and finish the wrap. Do not edit another session's uncommitted file to clear a check.
+- Act on a leaked key or token at once, whoever caused it. It needs rotation, even if the commit was never pushed.
 
-## Step 1.5 — Consume the Brain Update Queue
+## 2. Review the session
 
-Before reviewing the live conversation, check `.tmp/brain-update-queue.md`. When the optional `brain_update_hook.py` Stop hook is wired (see its activation note in `.assistants/cantos/cantos.md`), it writes candidate rules there at session end; it never auto-applies them, so wrap is where they get routed. The hook is opt-in and may be unwired — in that case the file is simply absent and you review the conversation directly (this step still runs from Step 2 onward).
+Look for these signals. Step 3 decides where each one goes.
 
-For each unprocessed entry in the queue:
+- **The brain-update queue.** If `.tmp/brain-update-queue.md` exists (a session or a hook of your own may write it), take each unprocessed entry through step 3. Move it to `## Applied` or `## Discarded` in that file with a one-line reason. Every wrap empties the unprocessed part.
+- **"What I learned" notes in this session's End Reports** (`.claude/rules/end-report.md`). End Reports do not edit instruction files, so the lessons wait for this step. Take them in order, and land or drop each one.
+- **Corrections and preferences.** The user said "don't", "always", "instead" or "from now on", or pushed the same style or approach more than once without stating a rule.
+- **Things the user should not have had to ask for.** A request to clean, sort or fix output is a correction of the tool or workflow that made it. Fix that tool or workflow. This is the signal most often missed.
+- **Errors the user did not see.** A wrong assumption, a retry loop, a blocked hook, a sub-agent that left its brief. Find what would have prevented it.
+- **Approvals and wins.** The user picked a variant, said "that's it", or stopped iterating. Record how the good version was made, never the output itself.
+- **Workflow gaps.** A step was missing or wrong, and you improvised.
+- **New tools, workflows, skills and sub-agents.** Each needs a `registry/index.md` row.
+- **Scripts and data that live only in a scratchpad or temp folder.** The next session will not have it. If a later session needs a script again, move it to `tools/<assistant>/`, find its root from `__file__`, and run it once from there. Then grep the repo for the old path.
+- **Decisions** that affect the system, the user's priorities or later sessions. Routine task completions are not decisions.
+- **Reference docs that were wrong**, including a true conclusion that rests on a false reason.
+- **Open project threads** that the next session on a project would lose time without.
 
-1. Read the candidate (assistant tag, proposed rule, evidence).
-2. Run it through the three-question routing test in Step 3 below — same as for any candidate surfaced from this session's conversation.
-3. If applied, move the entry to a `## Applied` section at the bottom of the queue file with a one-line note on what was edited and where.
-4. If discarded (the candidate was a false positive — wrap notes the reason), move it to a `## Discarded` section.
-5. Never leave entries lingering in the queue — every wrap empties the unprocessed section.
+## 3. Route and edit
 
-If the queue file doesn't exist, skip this step.
+**First lift each finding from the incident to its class.** Name the general problem that this incident is one case of. Find the broadest correct fix that stops the whole class: a gate, a workflow step, a tool change, or one principle in prose. Route that fix, not the episode (`references/brain-file-architecture.md`, Step 0).
 
----
+Then ask, in order:
 
-## Step 2 — Review the Session
+1. **Does it change prose that already exists?** Edit that prose in place. Most lessons end here.
+2. **Must it block an action?** Write a `## <Name> (Non-Negotiable)` section with a numbered checklist. A gate stops a mistake, a bullet does not.
+3. **Is it tactical, procedural or mechanical?** Use the table.
 
-Scan the full conversation for signals in these categories. Be ruthless about what qualifies — only things worth keeping permanently.
-
-**Lift every signal from incident to class.** Each category below tends to surface a *specific* thing that happened. Before recording any of them, run Step 0 (Generalize to the class) from `references/brain-file-architecture.md`: name the general category the incident belongs to and capture the broadest fix that stops the whole class. A correction is evidence of a class of problem the system permits — patch the class, not the instance. The "Implicit corrections" category below is this same move applied to tools and workflows; apply its spirit to all eight categories.
-
-**Rules and corrections (→ brain file `## Auto-updates`)**
-- The user said "don't", "always", "never", "instead", "from now on", "stop doing"
-- The user corrected an approach or output
-- A strong preference emerged that wasn't followed initially
-- Something the assistant got wrong and had to fix
-
-**Implicit corrections — things the user asked for that should've been automatic (→ tool/workflow file + brain file)**
-- The user asked to do something manually that a tool or workflow should have handled on its own
-- The user requested a cleanup, sort, format, or fix that should happen every time as part of the pipeline
-- The signal is: "the user shouldn't have had to ask for this." If the request reveals a missing step in an existing tool or workflow, that's a gap — fix the tool/workflow so it happens automatically, and log the rule in the brain file
-- This is the most commonly missed category. A request to fix output IS a correction of the tool that produced it, even if the user doesn't phrase it as one
-
-**Workflow gaps (→ the relevant workflow file)**
-- The assistant hit a step that wasn't covered in the workflow and had to improvise
-- A workaround was used instead of a documented process
-- A step in the workflow was wrong or missing
-
-**New tools, workflows, sub-agents built (→ `registry/index.md` + brain file tools table)**
-- A new script, tool, or workflow was created this session
-
-**Decisions made (→ `decisions/log.md`)**
-- A meaningful choice was made that affects system behavior, the user's priorities, or is worth remembering across sessions
-- Format: `[YYYY-MM-DD] DECISION: ... | REASONING: ... | CONTEXT: ...`
-
-**Stale reference docs (→ `references/`)**
-- A reference doc was visibly wrong or missing information that came up this session
-
-**Implicit patterns and recurring preferences (→ context file or brain file)**
-- The user nudged the same style, tone, or approach more than once without explicitly stating a rule
-- The assistant kept defaulting to something the user kept overriding — even without "don't" or "always"
-- A preference emerged through repeated correction rather than declaration
-- Examples: UI style direction repeated across multiple components; always restructuring output the same way; consistently preferring a shorter/longer response style
-- Where to write: project-specific patterns go in the project's `context.md`; general preferences about how the user works go in `context/me.md`; assistant-specific behavior patterns go in the assistant's brain file `## Auto-updates`
-- Write as a standing rule, not an observation. "Use shadcn/ui components with minimal custom CSS" not "the user kept using shadcn"
-
-**Active Issues — open project threads (→ project `context.md` `## Active Issues`)**
-- A new bug, blocker, or in-flight investigation surfaced this session that the next session on this project needs to inherit
-- An existing Active Issue was resolved, or its status changed (OPEN ↔ IN PROGRESS ↔ BLOCKED)
-- The signal: "the next session on this project would waste time without knowing this." Format and the four-home boundary live in `references/project-memory.md`.
-
-If none of these apply — the session was clean task execution with no corrections, no new builds, no decisions — say so and exit. Don't pad files.
-
----
-
-## Step 3 — Route Each Finding (Three-Question Test)
-
-**Step 3.0 — Generalize to the class first (Non-Negotiable).** Before routing any finding to a home, run Step 0 from `references/brain-file-architecture.md` on it:
-
-1. Name the class — the specific incident is one instance of what general category of problem?
-2. Find the broadest correct fix that prevents the whole class (a gate, a workflow step, a tool change, a prose principle), not just this instance.
-3. Carry that generalized fix — not the episode — into the routing test below.
-
-You cannot route or record a finding until you have asked "what class does this belong to, and what wholistic patch kills the class?" If a one-off fix can be generalized to prevent its whole class, that generalized fix is what gets recorded. The episode itself belongs in the commit message, never in an instruction file.
-
-Then route each finding through the routing test from `references/brain-file-architecture.md`. Auto-updates is a LAST RESORT, not the default.
-
-For every candidate lesson, ask in order:
-
-**Q1: Does this lesson update existing prose in the brain file or a workflow?**
-
-If yes, edit the prose directly. Examples:
-- A worktree-merge rule → fold into the Pre-Task Gate or `consolidate_worktrees` workflow
-- A testing convention → into the "Browser Testing" section
-- A design principle → into "Design Guardrails"
-
-The lesson is stronger inside the section where the decision happens than as a bullet at the bottom.
-
-**Q2: Does this need a dedicated Non-Negotiable gate?**
-
-If the lesson is a structural rule that must block action (like "cannot report done until X"), write a new `## Section (Non-Negotiable)` block with a numbered checklist, parallel to existing gates like Pre-Task Gate. Bullets don't block; numbered gates do.
-
-**Q3: Is this tactical, procedural, or mechanical?**
-
-| Lesson type | Goes to |
+| Kind of lesson | Home |
 | --- | --- |
-| Library quirk, environment gotcha, tool-specific tidbit | `references/gotchas.md` (loaded on demand) |
-| Project-specific fact (selectors, internal APIs, file paths) | `projects/<name>/context.md` |
-| Multi-step procedure | `workflows/<assistant>/<name>.md` |
-| Reusable pattern triggered by keywords | A skill in `.claude/skills/` |
-| Must run at a fixed lifecycle event (every commit, every file edit) | A hook in `.claude/settings.json` |
+| A library, tool or environment quirk that recurs across projects | `references/gotchas.md` |
+| A fact about one project | `projects/<name>/context.md` |
+| A procedure with several steps | `workflows/<assistant>/<name>.md` |
+| Craft or knowledge that loads on a trigger | a skill in `.claude/skills/` |
+| Something that must happen at a fixed event (each commit, each file edit) | a hook (`references/harnesses.md` says what each harness supports) |
+| A fact about how the user works | `context/me.md` |
+| One assistant's behavior, with no better home | that brain file's `## Auto-updates`, as the last resort |
 
-If the lesson has a home in any of those, route it there — do NOT add an Auto-updates bullet.
+Each edit meets this bar:
 
-**Only if all three questions return no** — and the lesson is a genuine cross-cutting principle with no other home — does it become an Auto-updates entry. Even then, check for overlap with existing entries and existing prose before appending.
+- It records the general fix. The episode goes in the commit message.
+- It sits where the decision happens, in the rule that already exists. Before you add text, grep the target file and its references for a rule that covers it.
+- If a script can check it, add the check to `tools/cantos/system_health_check.py`. A check holds better than prose.
+- **If the mistake came back despite a rule, sharpen that rule, move it or gate it. Do not add a second one.** If one cause has several logged entries, replace them all with one rule. This is how the wrap stops writing the same lesson every week.
+- It is a direct instruction that a reader can tell is met or broken, and it would have changed what happened this session.
+- If it says that the content is in another file, grep that file before you commit.
 
-## Step 4 — Make the Updates
+Formats:
 
-Now make the edits routed by Step 3.
+- **Decisions:** append to `decisions/log.md` and never edit a past entry: `[YYYY-MM-DD] DECISION: ... | REASONING: ... | CONTEXT: ...`
+- **Registry:** copy the format of the table that the row joins.
+- **Gotchas:** a section headed with the library or tool. Search the headings for the noun and one synonym first, and edit the entry you find.
+- **Auto-updates:** `- [YYYY-MM-DD] <one or two sentences, as a direct instruction>` (`references/brain-file-architecture.md`).
+- **This skill:** if the wrap itself went wrong, fix it here or in `landing.md` in the same wrap.
 
-**Brain file Auto-updates** (rare, last resort): Append using the format:
-```
-- [YYYY-MM-DD] <rule in one or two sentences, written as a direct instruction>
-```
+**Active Issues.** For each project the session touched, bring `## Active Issues` in `projects/<name>/context.md` up to date (`references/project-memory.md`):
 
-Strict rules:
-- **One or two sentences max.** If it needs more, it's a workflow or skill, not a bullet.
-- **Cross-cutting only** — applies across projects and across sections of work.
-- **No episode narratives.** "[Date] today I learned..." → reword as a standing instruction.
-- **Don't duplicate existing entries or prose** — check both before appending.
+- Add open threads, update their status, and remove resolved ones. First move a lasting lesson to Technical notes or `references/gotchas.md`, and a decision to the log.
+- The block holds open threads only. A story of finished work does not belong there, and Next Steps stay in their own section. If more than about 10 live threads remain, tell the user.
+- **Check again any entry about an outside system or an absence before you carry it forward**: an email not sent, a deploy live, a reply awaited, a quota spent. Nothing on disk changes when the outside world does, so run the one call that settles it.
+- A timer that lives only in the session dies with it. Write each pending check into Active Issues with its date and exact command.
 
-**Brain file prose sections** (most common destination): Edit the relevant section directly. Keep changes scoped and small.
+## 4. Prune what you touched
 
-**Workflow files:** Edit only the specific step that had the gap. Don't rewrite untouched sections.
+A healthy system has fewer Auto-updates entries each month, because lessons move into prose, workflows and references.
 
-**Registry:** Add rows for anything new. Follow existing table format exactly.
+- **A brain file near 200 lines, more than about 10 Auto-updates entries, or duplicate rules:** run `workflows/cantos/audit_brain_files.md`.
+- **A file you trimmed or moved text out of:** run `python3 .claude/skills/wrap/complement_proof.py <file>`. It lists each sentence of the last commit that no longer exists anywhere live. Each one needs a destination, or must be one that you rewrote or dropped on purpose.
+- **Before you archive a reference, workflow or skill as unused:** `python3 tools/cantos/file_usage_audit.py` shows how often it was read. A short date range is not proof of no use.
+- Outdated material moves to `archives/`. Nothing that the user or a session wrote is deleted.
 
-**Decisions log:** Append at the bottom. Never edit past entries.
+## 5. Housekeeping
 
-**References / gotchas:** Add a new subsection in `references/gotchas.md` with the library/tool name as a heading. Include code if relevant.
+1. **Purge old `.tmp/` files** from the repo root: `mkdir -p .tmp && find .tmp \( -type f -o -type l \) ! -name brain-update-queue.md -mmin +20160 -delete`. That is 14 days.
+2. **Stop what this session started.** Kill by explicit PID, never by name.
+   - Dev servers: `lsof -nP -iTCP -sTCP:LISTEN`, or `ss -ltnp` on a Linux machine without `lsof`.
+   - Tunnels and headless browsers: `ps -eo pid,args | grep -E 'cloudflared|ms-playwright' | grep -v grep`. An open tunnel keeps a private page public. A browser can run without a port.
+3. **Leave the rest running:** anything you did not start, and any page the user still uses, such as a `/localdisplay` page. Name that page in the report. Give the user the PIDs of processes that look orphaned, and do not kill them yourself.
 
-**Project Active Issues:** For each project touched this session, reconcile its `## Active Issues` block in `projects/<name>/context.md` (convention: `references/project-memory.md`):
-- Add an entry for each durable open thread discovered (statuses: OPEN / IN PROGRESS / BLOCKED).
-- Remove every entry resolved this session. If a resolution left a durable lesson, migrate it to Technical notes or `references/gotchas.md` FIRST, then delete the Active Issue (the migration rule).
-- Update the status tag of any entry whose state changed.
-- Active Issues are problems/blockers, NOT roadmap — never duplicate Next Steps here.
+## 6. Commit and push
 
-## Step 5 — Prune and Audit for Recurrence
+**If this session used a worktree, read `.claude/skills/wrap/landing.md` now.** It says where these commits go and in what order.
 
-After all additions are made:
+1. **Record the session first**, so that its files travel with this commit: `python3 tools/cantos/session_log.py add --tool <claude|codex|antigravity> --model <model> --assistant <name> --did "<one line>" --open "<one line or none>"`. Every harness reads the same log, so the next session knows what happened, in any tool. Commit the untracked `memory/sessions/*.md` files with it.
+2. **If a sub-agent file or its `.claude/agents/` link changed** and you also use Codex, run `python3 tools/cantos/sync_codex_agents.py`.
+3. **If the wrap edited files, run the health check again.** It must show no new FAIL or WARN compared with step 1.
+4. **Check what you will stage.** Run `git status --short -- <paths>`. For each file that was already changed when the session began, run `git diff HEAD -- <path>` and confirm that every hunk is yours. If a hunk belongs to another session, leave the file uncommitted and tell the user.
+5. **Commit by explicit path:** `git add <new files>`, then `git commit <path1> <path2> ... -m ...` in one sequence. Never use `git add -A`, `-u` or `.`, or a bare `git commit`, which takes whatever another session staged. If this session finished a plan in `docs/plans/`, move it to `archives/plans/` in this commit.
 
-**Recurring-pattern audit (the wholistic check — do this first).** Scan for any pattern that recurs across sessions: does this session's finding echo an existing Auto-updates bullet, repeat a correction the user has made before, or add yet another instance to a growing pile (e.g. a third project-specific entry in `references/gotchas.md` for the same root cause)? A pattern that recurs without a sharp gate enforcing the right behavior is the signal that a *class* was never patched — only its instances were logged. When you find one, replace the accumulating specific bullets with ONE wholistic gate or prose rule that prevents the whole class, per the cantos.md "When to Audit Brain Files" triggers and `workflows/cantos/audit_brain_files.md`. This is how `/wrap` stops generating the same lesson wrap after wrap.
+   ```
+   wrap: <assistant> session <YYYY-MM-DD>
 
-**Auto-updates sections of every brain file you touched:**
-- If it has more than ~10 entries, audit for migration candidates
-- Collapse near-duplicates
-- Migrate any tactical entries that have crept in into `references/gotchas.md`, workflows, or prose sections
-- Delete anything that no longer applies
+   - <file>: <what changed>
+   ```
+6. **Check the commit before you push:** `git show --stat HEAD` must list exactly your files. If a foreign file came along: `git reset --soft HEAD~1`, `git restore --staged <that path>`, and commit again.
+7. **Push**, if the repo has a remote. Without one, the commit is the record. First look at `git log --oneline origin/main..main`. If it shows another session's commits, do not publish them: use the route in `landing.md` step 5. If the push is refused: `git pull --rebase --autostash origin main`, then push again. Afterwards that log must be empty.
 
-**`references/gotchas.md` (if touched this session):** confirm every entry you added is a *reusable* library / tool / environment quirk that will recur across projects. Any entry that is really a single codebase's coordinate — an internal file path, a project-only env flag, a one-project component name — is project-specific; move it to that `projects/<name>/context.md` (Technical notes) instead. gotchas is the portable-quirks reference, not a per-project scratchpad.
+## 7. Land the worktree
 
-**`## Active Issues` of every project touched (hard guard):** delete resolved entries, collapse duplicates, and confirm nothing duplicates an existing Technical notes bullet. A completed-work narrative (BUILT / SHIPPED / RESOLVED / CONSOLIDATED / ACCEPTED) does NOT belong in Active Issues — it is open threads only. Migrate each completed entry's durable record to `decisions/log.md` (the decision) or Technical notes (the invariant), then remove it. If the block still exceeds ~10 live OPEN threads after that, surface it to the user — that is real backlog, not a formatting problem. Do not carry a completed narrative forward "for context"; the decisions log is that context.
+Only for a session that used a worktree. `landing.md` holds the readiness test, the push and merge notes for both modes, and the merge and clean-up for `/wrap full`. Touch only this session's worktree and branch. A branch with a failing test is never merged and never reported as ready.
 
-To check whether an on-demand reference / workflow / skill is dead weight before pruning or migrating, run `python3 tools/cantos/file_usage_audit.py` — it reports read frequency and a never-read list across all sessions (the instrument for the cantos.md audit triggers).
+## 8. Stop background work
 
-A clean Auto-updates section — and a clean Active Issues block — should have FEWER entries each month, not more.
+Claude Code opens a prompt when it exits with a live background task, and the user should not have to answer it. Other harnesses may leave the process running. Do this step last, because the steps above start background work too.
 
----
+1. In Claude Code, run `python3 .claude/skills/wrap/session_bg_tasks.py`. It reads the session's own transcript, so it also finds tasks from before a compaction. In another harness, stop your own running commands and PIDs, check that they ended, and go to step 9.
+2. Stop each item with `TaskStop`, unless one of these applies:
+   - **The wrap needs its result.** Wait for it. If it cannot finish, stop it and report the result as missing.
+   - **It must outlive the session**, such as a long batch. Start it again detached (`nohup <cmd> > <log> 2>&1 & disown`), confirm that the new PID is alive, then stop the tracked copy. Report the PID, the log and the kill command.
+3. Run the script again just before the report. It must print `0 open`. Report by ID anything that is still listed, with the reason.
 
-## Step 6 — Commit
+## 9. Report
 
-Stage only the files you touched this session (never `git add -A`). Commit with:
+Use the End Report format (`.claude/rules/end-report.md`). Say what changed on disk, one line for each file, what you pruned or moved, and the commit. For a worktree, add what `landing.md` step 7 asks for. Name only the health-check items that need the user. Say what still runs, with its PID and log.
 
-```
-wrap: [assistant name] session [YYYY-MM-DD]
-```
-
-Include a brief body listing what was updated. Example:
-
-```
-wrap: lyren session 2026-05-05
-
-- brain file: added calendar routing rule
-- decisions/log.md: logged MCP connector selection decision
-```
-
-Push after committing if the repo has a configured remote; otherwise the commit alone is the record.
-
----
-
-## Step 7 — Report
-
-Tell the user what was updated. Keep it short — one line per file touched. If nothing needed updating, say "nothing to update this session" and stop.
-
----
-
-## Guardrails
-
-- **Prefer the wholistic patch over the specific record.** If a one-off fix can be generalized to prevent its whole class — a gate, a workflow step, a tool change, a prose principle — do that instead of logging the incident. The instance belongs in the commit message; the class-level fix belongs in the system. (This is Step 0 / Step 3.0 — it governs the whole wrap, not just routing.)
-- **Default to prose, not bullets.** Most lessons update an existing section, not Auto-updates. If you find yourself writing a bullet, run the three-question test again.
-- **Do not commit unrelated staged changes** — only stage files you edited in this step.
-- **Do not add entries that are already covered** by prose elsewhere in the brain file or by an existing workflow / skill.
-- **Do not log routine task completions as decisions** — only meaningful choices.
-- **If the session had no feedback and no new builds**, say so and skip the commit.
-- **Brain file entries are permanent instructions**, not session notes — write them as rules, not observations.
+**The last line of the message is exactly `WRAP COMPLETE, SAFE TO EXIT.`**, in both modes, after everything else. Print it only when the wrap finished and step 8 left nothing open. If the wrap is blocked or unfinished, leave the line out and say what is left.

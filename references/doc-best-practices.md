@@ -6,29 +6,35 @@ Source: [Anthropic Agent Skills Best Practices](https://platform.claude.com/docs
 
 ---
 
-## YAML Frontmatter (skills, and named-agent sub-agents)
+## Skill or Workflow
 
-Two file types require YAML frontmatter as the first block; the Claude Code harness parses it, so it is a system requirement, not a stylistic choice:
+| Aspect | Skills | Workflows |
+| --- | --- | --- |
+| **Location** | `.claude/skills/[name]/SKILL.md` | `workflows/[assistant]/[name].md` |
+| **Invocation** | Via `/slash-command` or auto-detect from keywords | Explicitly loaded by an assistant |
+| **Scope** | Single-context tasks | Multi-step procedures, complex operations |
+| **Reuse** | Quick invocation across contexts | Parameterized by project context |
+| **Frontmatter** | Yes (`name`, `description`) | No |
 
-- **Skills** in `.claude/skills/` — the system parses `name` and `description` to know when to trigger the skill.
-- **Named-agent sub-agents** — a sub-agent dispatched by name via the Task tool (symlinked into `.claude/agents/`) needs frontmatter (`name`, `description`, and `tools`/`model`) so the harness can register and dispatch it. Without frontmatter it is documented but uncallable. See `.claude/rules/sub-agents.md` for the two dispatch models.
+**When to build a skill:** Task is self-contained, benefits from `/` menu discoverability, or triggers on specific keywords users would naturally say.
 
-Plain markdown (no frontmatter): workflows, brain files, reference docs, and **prose-template sub-agents** — a sub-agent spawned by reading its content into a Task brief by absolute path, not by name. For those files frontmatter would be decorative; no system reads it, so don't add it.
+**When to build a workflow:** Task is complex, multi-step, parameterized by project context, or referenced repeatedly across assistants.
+
+---
+
+## YAML Frontmatter (skills and named sub-agents)
+
+A skill (`.claude/skills/<name>/SKILL.md`) and a sub-agent that is spawned by name (`.claude/agents/`) must open with YAML frontmatter. The harness reads `name` and `description` from it to decide when to load the file. Workflows, brain files, prose prompt-templates and references are plain markdown, and nothing reads frontmatter there. Named sub-agents also declare `tools` and `model` (`workflows/cantos/create_sub_agent.md`).
 
 ```yaml
 ---
-name: gerund-form-name
-description: Third-person description of what this skill (or named-agent sub-agent) does and when to use it. Specific enough to distinguish it from others.
-trigger: Optional (skills) — describe what user messages or contexts should activate this skill.
-# Named-agent sub-agents add tools/model instead of trigger:
-# tools: Read, Grep, Glob
-# model: haiku
+name: lowercase-hyphenated-name
+description: What it does and when to use it, in the third person, specific enough to tell it from its neighbours.
 ---
 ```
 
 **Name rules:**
 
-- Gerund form preferred: `designing-sub-agents`, `evaluating-arguments`, `critiquing-writing`
 - Lowercase letters, numbers, hyphens only
 - Max 64 characters
 - No vague names: `helper`, `utils`, `tools`
@@ -37,7 +43,7 @@ trigger: Optional (skills) — describe what user messages or contexts should ac
 
 - Always third person — "Guides the assistant through..." not "Use this to..."
 - Must include: what it does + when to use it
-- Max 1024 characters
+- Aim for about 500 bytes. Claude Code cuts it at 1,536 characters.
 - Specific: name the domain, the context, the trigger
 
 **Examples:**
@@ -60,19 +66,15 @@ description: Helps with sub-agents
 
 Context is shared. Every token in an instruction file competes with conversation history, project files, and the user's actual request.
 
-**Default assumption: Claude is already smart.** Only add what Claude doesn't already know.
+**Default assumption: the model is already smart.** Only add what it doesn't already know.
 
-Before including any paragraph or section, ask:
-
-- Does Claude need this, or does it already know it?
-- Can I cut this and still get the same behavior?
-- Does this justify its token cost?
+Add a rule only when you saw the behavior it corrects. State it once, as one plain sentence with its reason, at the place where the decision happens. If you can cut a paragraph and still get the same behavior, cut it.
 
 **Good — concise:**
 
 ```markdown
 ## Check for duplicates
-Read `registry/index.md`. If a sub-agent already covers this task, extend it rather than creating a new file.
+Grep `registry/index.md` for the task's noun. If a sub-agent already covers this task, extend it rather than creating a new file.
 ```
 
 **Bad — verbose:**
@@ -100,18 +102,16 @@ Don't over-constrain tasks that don't need it. Don't under-constrain tasks that 
 
 ## Progressive Disclosure
 
-Keep the main file lean. Move detail into sub-files that are loaded only when needed.
+Keep the main file lean. Move detail into sub-files that are loaded only when needed. The filenames in the example below are illustrative and do not ship with the template.
 
 - Main skill or workflow file: overview, quick reference, pointers to sub-files
 - Sub-files: complete rules, extended examples, reference material
 
-For example, a main file can point to its sub-files like this (the filenames are illustrative, not files that ship with the template):
-
 ```markdown
 ## Advanced formatting rules
 
-For journal articles: see `references/mla-journal-rules.md`
-For webpages: see `references/mla-webpage-rules.md`
+For journal articles: see `journal-rules.md`
+For webpages: see `webpage-rules.md`
 ```
 
 Claude reads sub-files only when the task requires them. This keeps token usage low for simple cases.
@@ -138,34 +138,9 @@ Bad — inconsistent:
 
 ---
 
-## Workflow Checklists
+## The Bar, Not the Rounds
 
-For multi-step workflows, provide a checklist Claude can track. This prevents skipping steps and makes progress visible.
-
-```markdown
-## Checklist
-- [ ] Step 1: Check registry for duplicates
-- [ ] Step 2: Load design skill and answer all questions
-- [ ] Step 3: Draft the file
-- [ ] Step 4: Self-review against quality checklist
-- [ ] Step 5: Write the file
-- [ ] Step 6: Update registry
-- [ ] Step 7: Improve this workflow
-```
-
----
-
-## Feedback Loops
-
-For quality-critical tasks, build in a validate → fix → repeat loop. Don't assume the first pass is correct.
-
-```markdown
-1. Run the validator
-2. If issues found: fix them, return to step 1
-3. Only proceed when validation passes
-```
-
-This applies to: citation generation, DOCX formatting, argument review, any task where errors compound.
+State what the finished work must meet, and let the model choose the steps. When a validator script exists, name it and say that the work must pass it. Do not prescribe a number of review rounds. List steps only where the order matters or a step holds a fact the model cannot know.
 
 ---
 
@@ -205,22 +180,46 @@ Good:
 
 ---
 
-## File Naming
+## Depending on another artifact's generated content
 
-- Descriptive names: `mla-journal-rules.md`, not `doc2.md`
-- Lowercase with hyphens: `design-sub-agent.md`, not `DesignSubAgent.md`
-- Forward slashes only in paths: `references/mla-rules.md`, never backslashes
+When your doc leans on a file that declares itself generated — "Auto-generated from…", "run `--resync` to regenerate", a version string, anything a command rewrites — cite it by the TEST its content must pass, never by a name, a number, or a quoted example. Names and numbering are exactly the parts that change, and nothing errors when they do: the stale citation still reads as authoritative.
+
+Bad:
+
+```markdown
+Creative pattern 2 wants a long clause, then a short one.
+The conflict is `profile-creative.md` pattern 4.
+```
+
+Good:
+
+```markdown
+The cascade pattern in the creative profile wants a long clause, then a short one —
+cite each pattern by the name it carries in the guide you read THIS session.
+Where the two halves conflict, the pass that runs LAST wins.
+```
+
+Point at the artifact's own entry point (invoke the skill, follow what it loads) rather than a path you remember, so a move or a rename cannot strand you.
+
+**The same holds for ordinary source, which nothing declares generated and which drifts anyway.** Cite a source location by the NAME the reader can grep (a constant, a function, an error string), never by a bare line number: line numbers drift with every edit above them and nothing re-checks them.
+
+**Read the artifact instead of reasoning from its category — in both directions.** A category name predicts neither volatility nor shape. A "voice/style guide" sounds lexical and turned out to be almost entirely structural (sentence shapes, paragraph moves, opening and closing arcs), which is what made it usable under a rule forbidding word choice; ruling it out unread would have cost a real capability, and confirming it cost one file read. Opening it is cheaper than either mistake.
+
+**Adaptive in one direction only.** Following a generated artifact does not mean inheriting its judgement. Whatever gate governs what you may emit still applies to what that artifact says this session — a regenerated source can grow content your gate forbids, and the gate, not the source, decides what ships.
 
 ---
 
-## Self-Improvement
+## File Naming
 
-Every instruction file should get better through use. When a file is used and produces a suboptimal result, update it immediately. Don't carry mental notes.
+- Descriptive names: `mla-journal-rules.md`, not `doc2.md`
+- Lowercase with hyphens: `create-sub-agent.md`, not `CreateSubAgent.md`
+- Forward slashes only in paths: `examples/rules.md`, never backslashes
 
-- Skills: update when self-interrogation questions prove insufficient
-- Workflows: update after every run (see Step 7 pattern in workflows)
-- Brain files: update when new operating patterns are established
-- Sub-agents: update on any error or correction
+---
+
+## Keeping Files Correct
+
+When a file produces a wrong result, fix the line that caused it in the same session.
 
 ---
 
@@ -228,13 +227,12 @@ Every instruction file should get better through use. When a file is used and pr
 
 Before finalizing any instruction document:
 
-- [ ] YAML frontmatter included (skills and named-agent sub-agents) — name in gerund form, description in third person; sub-agents add `tools`/`model`
+- [ ] YAML frontmatter on skills and named sub-agents only, description in the third person
 - [ ] Concise — no explanations Claude doesn't need
 - [ ] Degrees of freedom match task fragility
 - [ ] Terminology consistent throughout
 - [ ] References one level deep (no nesting)
 - [ ] File under 500 lines, or split into sub-files
 - [ ] No time-sensitive content
-- [ ] Feedback loop included (if quality-critical)
-- [ ] Self-improvement mechanism present
+- [ ] Nothing here tells the model to do what it already does (plan, re-check, think)
 - [ ] Examples provided (if output format matters)

@@ -1,0 +1,175 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>localdisplay</title>
+<style>
+  :root { --bg:#faf8f4; --ink:#1c1a17; --dim:#8b857c; --rule:#e5e0d6; --warn:#c0532f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16151a; --ink:#e8e5df; --dim:#7a756d; --rule:#2a2830; --warn:#e07a55; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font:var(--fs,20px)/1.75 ui-serif, Georgia, "Iowan Old Style", serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header {
+    position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--rule);
+    padding:10px 28px; display:flex; gap:14px; align-items:center;
+    font:13px/1 ui-sans-serif, -apple-system, system-ui, sans-serif; color:var(--dim);
+  }
+  #dot { width:7px; height:7px; border-radius:50%; background:#3fa34d; transition:opacity .4s; }
+  header button {
+    font:inherit; color:var(--dim); background:none; border:1px solid var(--rule);
+    border-radius:5px; padding:3px 9px; cursor:pointer;
+  }
+  header button.on { color:var(--ink); border-color:var(--ink); }
+  #status.warn { color:var(--warn); }
+  [hidden] { display:none !important; }
+  main { max-width:36em; margin:0 auto; padding:44px 28px 60vh; }
+  p { margin:0 0 1.35em; white-space:pre-wrap; }
+  p.done { opacity:.28; }
+  p.cue { font:600 .62em/1.4 ui-sans-serif, -apple-system, system-ui, sans-serif;
+          letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin:2.4em 0 .7em; }
+  p.h1 { font-size:1.35em; font-weight:600; line-height:1.3; }
+  .empty { color:var(--dim); font-style:italic; }
+  textarea {
+    width:100%; min-height:70vh; border:0; outline:0; resize:none; padding:0;
+    background:transparent; color:var(--ink); font:inherit; line-height:1.75;
+  }
+</style>
+<header>
+  <span id="dot"></span>
+  <span id="count">—</span>
+  <span id="status"></span>
+  <button id="keep" hidden>Keep mine</button>
+  <button id="theirs" hidden>Load latest</button>
+  <span style="flex:1"></span>
+  <button id="editBtn" hidden>Edit</button>
+  <button onclick="size(-2)">A−</button>
+  <button onclick="size(2)">A+</button>
+</header>
+<main>
+  <div id="out"><p class="empty">waiting for text…</p></div>
+  <textarea id="ed" hidden spellcheck="true"></textarea>
+</main>
+<script>
+  let last = null, tag = null, cfg = { edit:false, markdown:false };
+  let editing = false, dirty = false, saving = false, timer = null;
+  const $ = id => document.getElementById(id);
+  const out = $('out'), ed = $('ed'), statusEl = $('status');
+
+  function size(d) {
+    const cur = parseInt(getComputedStyle(document.body).fontSize, 10);
+    const next = Math.min(40, Math.max(14, cur + d));
+    document.documentElement.style.setProperty('--fs', next + 'px');
+    try { localStorage.setItem('ld-fs', next); } catch (e) {}
+  }
+  try {
+    const saved = localStorage.getItem('ld-fs');
+    if (saved) document.documentElement.style.setProperty('--fs', saved + 'px');
+  } catch (e) {}
+
+  function status(t, warn) { statusEl.textContent = t || ''; statusEl.className = warn ? 'warn' : ''; }
+  function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function inline(s) {
+    return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+  }
+  function words(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
+
+  function render(text) {
+    out.innerHTML = '';
+    if (!text.trim()) {
+      out.innerHTML = '<p class="empty">waiting for text…</p>';
+    } else {
+      for (const t of text.trim().split(/\n\s*\n/)) {
+        const p = document.createElement('p');
+        if (cfg.markdown) {
+          const s = t.trim();
+          if (/^#+\s/.test(s)) { p.className = 'h1'; p.innerHTML = inline(s.replace(/^#+\s*/, '')); }
+          else if (/^\*\*[^*]+\*\*$/.test(s)) { p.className = 'cue'; p.textContent = s.slice(2, -2); }
+          else p.innerHTML = inline(t);
+        } else p.textContent = t;
+        p.onclick = () => p.classList.toggle('done');
+        out.appendChild(p);
+      }
+    }
+    $('count').textContent = words(text) + ' words';
+    const dot = $('dot');
+    dot.style.opacity = '.2';
+    setTimeout(() => dot.style.opacity = '1', 250);
+  }
+
+  function grow() { ed.style.height = 'auto'; ed.style.height = ed.scrollHeight + 'px'; }
+
+  function setEditing(on) {
+    editing = on;
+    $('editBtn').textContent = on ? 'Done' : 'Edit';
+    $('editBtn').classList.toggle('on', on);
+    out.hidden = on; ed.hidden = !on;
+    if (on) { ed.value = last || ''; grow(); ed.focus(); }
+    else { if (dirty) save(); render(ed.value); }
+  }
+
+  async function save(force) {
+    clearTimeout(timer);
+    if (!dirty || saving) return;
+    saving = true; status('saving…');
+    const body = ed.value;
+    try {
+      const r = await fetch('text.md', { method:'PUT', body, headers:{ 'If-Match': tag || '' } });
+      if (r.status === 409) {
+        tag = r.headers.get('ETag');
+        status('changed elsewhere since you opened it', true);
+        $('keep').hidden = false; $('theirs').hidden = false;
+      } else if (r.ok) {
+        tag = r.headers.get('ETag'); last = body;
+        dirty = ed.value !== body;
+        status(dirty ? 'unsaved' : 'saved');
+        $('keep').hidden = true; $('theirs').hidden = true;
+        $('count').textContent = words(body) + ' words';
+      } else status('save failed (' + r.status + ')', true);
+    } catch (e) { status('save failed: server down?', true); }
+    saving = false;
+    if (dirty && $('keep').hidden) timer = setTimeout(save, 700);
+  }
+
+  $('editBtn').onclick = () => setEditing(!editing);
+  ed.addEventListener('input', () => {
+    dirty = true; status('unsaved'); grow();
+    clearTimeout(timer); timer = setTimeout(save, 700);
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (editing) save(); }
+    if (e.key === 'Escape' && editing) setEditing(false);
+  });
+  $('keep').onclick = () => { $('keep').hidden = true; $('theirs').hidden = true; dirty = true; save(); };
+  $('theirs').onclick = async () => {
+    $('keep').hidden = true; $('theirs').hidden = true; dirty = false; last = null; status('');
+    await tick(); ed.value = last; grow();
+  };
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  async function tick() {
+    try {
+      const r = await fetch('text.md?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const t = await r.text();
+      if (t === last) return;
+      if (editing && dirty) return;            // never clobber unsaved typing
+      last = t; tag = r.headers.get('ETag');
+      if (editing) {
+        const pos = ed.selectionStart; ed.value = t; ed.selectionStart = ed.selectionEnd = Math.min(pos, t.length); grow();
+        $('count').textContent = words(t) + ' words';
+      } else render(t);
+    } catch (e) { /* server not up yet */ }
+  }
+
+  (async () => {
+    try {
+      const r = await fetch('_config', { cache: 'no-store' });
+      if (r.ok) { cfg = await r.json(); if (cfg.edit) $('editBtn').hidden = false; if (cfg.name) document.title = cfg.name; }
+    } catch (e) {}
+    tick();
+    setInterval(tick, 1200);
+  })();
+</script>

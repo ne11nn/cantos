@@ -1,0 +1,25 @@
+{
+  "tmux-bridge-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ../tools/cantos/tmux_bridge_sync.py --hook agy",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ../tools/cantos/tmux_bridge_sync.py --hook agy",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ../tools/cantos/tmux_bridge_sync.py --hook agy",
+        "timeout": 5
+      }
+    ]
+  }
+}

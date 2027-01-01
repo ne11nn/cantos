@@ -6,13 +6,13 @@ allowed-tools: Bash(playwright-cli:*), Bash(npx:*), Bash(npm:*)
 
 # Browser Automation with playwright-cli
 
-## Always
+## House rules
 
-- **`--headed` is mandatory.** Always open browsers with `--headed`. Headless sessions cannot be interrupted — if a page needs sign-in, CAPTCHA, or manual action, the workflow is stuck with no recovery path.
-- **`--persistent` for auth sessions.** Use whenever the page may require login state (Google properties, any site with auth).
-- **Named sessions.** Always use `-s=<name>` (e.g. `-s=maps`, `-s=research`) so sessions are addressable and close cleanly.
-- **Sign-in flow.** When auth is needed: open → navigate → tell the user → wait for their confirmation → then continue.
-- **Headless only when:** page is a public URL, no auth, no CAPTCHA risk (e.g. localhost screenshots).
+- **Check `which playwright-cli` first.** If it is missing, see Installation below.
+- **Headless is the default.** Use `--headed` only on a machine with a display, when the user must sign in or solve a CAPTCHA. Say so first, because the window takes the user's foreground. Then wait for confirmation before you continue. On a server with no display, give the user the step that needs a sign-in and continue after it.
+- **Mute the audio.** A headless browser still plays sound: pass Chromium's `--mute-audio` launch argument (`references/browser-testing.md`).
+- **`--persistent`** when a login must survive.
+- **Name each session** with `-s=<name>` (for example `-s=maps`), so that it is addressable and closes cleanly. Close it when you finish.
 
 ## Quick start
 

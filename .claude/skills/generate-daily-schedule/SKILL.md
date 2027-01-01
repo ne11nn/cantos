@@ -11,11 +11,11 @@ This skill encodes how to reason through a day's inputs and produce a tight, rea
 
 ## Inputs (provided by the caller)
 
-- Fixed blocks: list of commitments with exact start and end times (meetings, appointments, standing commitments)
+- Fixed blocks: list of commitments with exact start and end times (meetings, classes, appointments, standing commitments)
 - Ranked task list: tasks in priority order, each with an estimated time requirement if available
 - Free windows: time ranges with no fixed commitment
 - Constraints: anything that limits scheduling (e.g., mental fatigue patterns, hard stops, travel time)
-- Day end time: when the schedule should close (default: 10:00 PM unless caller specifies otherwise)
+- Day end time: when the schedule should close. If the caller does not give one, use the end of the last free window it passed and say so in the output
 
 ---
 
@@ -33,21 +33,22 @@ What's left after fixed blocks are placed. A free window under 20 minutes is gen
 
 Tasks have cognitive weight. Match them to windows accordingly:
 
-- High-priority, high-difficulty tasks go in the largest free window when cognitive energy is highest (typically morning or early afternoon, not right after a demanding fixed block)
+- The hardest task goes in the user's best window. `context/me.md` and `context/work.md` say when the user works best. If they do not, use the largest free window in the morning or early afternoon. Do not put it right after a demanding fixed block
+- Keep lunch, dinner and some of the evening free
 - Medium tasks go in mid-sized windows
-- Low-effort tasks (reviewing notes, admin, light reading) go in short windows or last slots of the day
+- Low-effort tasks (reviewing notes, admin, light reading) go in short windows
 - Never stack two high-difficulty tasks back to back without a break between them
 
 ### 4. Place breaks
 
 - A break after every 90 minutes of sustained work (fixed block or task block)
 - Minimum break length: 10 minutes
-- After a long block of fixed commitments ends, a 15–30 minute decompression window before starting focused work is realistic
+- After a long block of fixed commitments ends, a 15–30 minute decompression window before focused work is realistic
 - Don't compress breaks to fit more tasks — an over-scheduled day is worse than a realistic one
 
 ### 5. Handle unfinished tasks
 
-If the ranked task list can't fit into the available free windows in one day, note which tasks are deferred. Don't squeeze everything in. A realistic schedule that gets completed beats an optimistic one that doesn't.
+If the ranked task list can't fit into the available free windows in one day, list the deferred tasks in the output. Don't squeeze everything in. A realistic schedule that gets completed beats an optimistic one that doesn't.
 
 ### 6. Format output
 
@@ -71,18 +72,8 @@ Example format:
 
 ---
 
-## Quality checks before returning the schedule
-
-- No task block exceeds 90 minutes without a break following it
-- High-priority tasks are scheduled earlier in the focus session, not last
-- The day end time is respected
-- Fixed blocks are unchanged from the inputs
-- Deferred tasks are explicitly listed if they didn't fit
-
----
-
 ## Self-Improvement
 
-When the user gives feedback on a generated schedule (over-scheduled, wrong task priority, missed transition time), identify which reasoning step produced the issue. Update the relevant step here immediately.
+When the user gives feedback on a generated schedule (over-scheduled, wrong task priority, missed transition time), find the reasoning step that produced the issue and update it here in the same session.
 
 Do not store scheduling logic in individual workflows — update this skill.

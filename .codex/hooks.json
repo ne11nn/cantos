@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)\"/tools/cantos/emit_agent_rules.sh",
+            "additionalContextLimit": 0,
+            "statusMessage": "Loading Cantos rules and context..."
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)\"/tools/cantos/system_health_check.py --quick",
+            "statusMessage": "Checking Cantos system health..."
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)\"/tools/cantos/tmux_bridge_sync.py --hook codex"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|shell|local_shell|exec_command|exec)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)\"/tools/cantos/block_dangerous_git.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)\"/tools/cantos/block_secret_reads.py"
+          }
+        ]
+      }
+    ]
+  }
+}

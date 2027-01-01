@@ -1,8 +1,8 @@
 {
   "name": "cantos",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Cantos — a self-installing personal-assistant operating system for Claude Code.",
+  "description": "Cantos — a self-installing personal-assistant operating system for Claude Code, Codex, Antigravity and other coding harnesses.",
   "license": "MIT",
   "engines": {
     "node": ">=18"

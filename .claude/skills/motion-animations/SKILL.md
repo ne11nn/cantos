@@ -1,11 +1,11 @@
 ---
 name: motion-animations
-description: Use when building website animations, scroll effects, entrance reveals, layout transitions, gesture interactions, parallax, hero choreography, or any animated UI component. Auto-trigger on any website build or frontend feature that involves motion, transitions, or animated elements.
+description: 'Motion (motion/react, formerly Framer Motion) API reference: scroll-linked values, layoutId, timeline sequences, AnimatePresence modes, gestures. Use when you write Motion code for a web UI and need the exact API. Not for Remotion, films or reels.'
 ---
 
 # Motion Animations
 
-Reference skill for building production animations with the [Motion library](https://github.com/motiondivision/motion) (formerly Framer Motion). Consult this before writing any animation code.
+Reference skill for building production animations with the [Motion library](https://github.com/motiondivision/motion) (formerly Framer Motion). It holds syntax, not taste: `references/ui-anti-slop.md` section 4 and the `motion-design` skill decide what should move and for how long, and they win over any default here.
 
 **Install:** `npm install motion`
 **Import:** `import { motion, AnimatePresence } from "motion/react"`
@@ -34,7 +34,7 @@ Every HTML/SVG element has a `motion.*` counterpart. Animation is declarative vi
 
 ### 1. Entrance Animations (scroll-triggered)
 
-The default for any element appearing on scroll:
+A scroll reveal, for the one or two elements that earn it:
 
 ```jsx
 <motion.div
@@ -58,7 +58,7 @@ const container = {
 }
 const item = {
   hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0.3 } }
+  visible: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0 } }
 }
 
 <motion.ul variants={container} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -232,9 +232,9 @@ Easing: `"linear"`, `"easeIn"`, `"easeOut"`, `"easeInOut"`, `"circOut"`, `"backO
 
 ---
 
-## Performance Rules (non-negotiable)
+## Performance Rules
 
-1. **Only animate `transform` and `opacity`** — these are GPU-composited. Never animate `width`, `height`, `top`, `left`, `padding`, `margin`.
+1. **Prefer `transform` and `opacity`**, which are GPU-composited. Use `filter`, `clipPath` or `height: "auto"` only on small or short-lived elements. Use `layout` for size changes.
 2. **Use MotionValues for high-frequency updates** — `useMotionValue`, `useTransform`, `useSpring` bypass React renders entirely. Use these for scroll, drag, and mouse-tracking effects.
 3. **Set `viewport={{ once: true }}`** on scroll-triggered animations unless bidirectional is intentional.
 4. **Use `initial={false}`** to skip entrance animations on SSR/first render.

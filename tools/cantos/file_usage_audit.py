@@ -35,10 +35,9 @@ Limitations:
       is a candidate for migration/pruning, NOT an automatic delete. Human judgment
       at /wrap or audit_brain_files decides.
 
-This is Option A (retroactive transcript scan) from the 2026-06-02 file-usage
-investigation. Option B — a live PostToolUse hook appending each Read to
+This is a retroactive transcript scan. The alternative — a live PostToolUse hook appending each Read to
 logs/cantos/file-usage.jsonl, rolled up here — is documented but intentionally
-unwired (same opt-in posture as brain_update_hook.py). To activate it later: add a
+unwired (opt-in). To activate it later: add a
 PostToolUse hook matching "Read" in .claude/settings.json that appends
 {timestamp, file_path} to logs/cantos/file-usage.jsonl, and add a --live mode here
 that reads that log instead of the transcripts.
@@ -46,11 +45,27 @@ that reads that log instead of the transcripts.
 
 import json
 import re
+import subprocess
 import sys
-from collections import defaultdict
+from collections import defaultdict, deque
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def _main_checkout():
+    """The main checkout, also when this copy runs from a worktree."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(PROJECT_ROOT), "rev-parse",
+             "--path-format=absolute", "--git-common-dir"],
+            capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return PROJECT_ROOT
+    return Path(out).resolve().parent if out else PROJECT_ROOT
+
+
+MAIN_CHECKOUT = _main_checkout()
 
 
 def _transcript_dir():
@@ -61,13 +76,13 @@ def _transcript_dir():
     `claude_code`). Derive that, and fall back to a name-suffix glob if the
     exact slug ever differs.
     """
-    slug = re.sub(r"[^a-zA-Z0-9]+", "-", str(PROJECT_ROOT))
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", str(MAIN_CHECKOUT))
     base = Path.home() / ".claude" / "projects"
     candidate = base / slug
     if candidate.is_dir():
         return candidate
     if base.is_dir():
-        matches = sorted(base.glob(f"*{PROJECT_ROOT.name}"))
+        matches = sorted(base.glob(f"*{MAIN_CHECKOUT.name}"))
         if matches:
             return matches[0]
     return candidate
@@ -90,8 +105,6 @@ ON_DEMAND_GLOBS = [
 ALWAYS_LOADED = {
     "references/claude-code-foundations.md",
     "references/brain-file-architecture.md",
-    "references/system-architecture.md",
-    "references/wat-framework.md",
     "references/doc-best-practices.md",
 }
 
@@ -149,11 +162,42 @@ def iter_skill_invocations(transcript_dir):
 
 
 def rel_to_project(abs_path):
-    """Return the project-relative path string, or None if outside the project."""
+    """Return the project-relative path string, or None if outside the project.
+
+    A path in a worktree (`.claude/worktrees/<name>/x`) counts as `x`.
+    """
+    for root in (PROJECT_ROOT, MAIN_CHECKOUT):
+        try:
+            rel = str(Path(abs_path).resolve().relative_to(root))
+        except (ValueError, OSError):
+            continue
+        return re.sub(r"^\.claude/worktrees/[^/]+/", "", rel)
+    return None
+
+
+def session_date_range(transcript_dir):
+    """Return (first, last) session dates as YYYY-MM-DD, or ("", "")."""
+    stamps = []
+    for jsonl in sorted(Path(transcript_dir).glob("*.jsonl")):
+        first, tail = "", deque(maxlen=20)
+        try:
+            with jsonl.open() as f:
+                for raw in f:
+                    if not first:
+                        first = _timestamp(raw)
+                    tail.append(raw)
+        except OSError:
+            continue
+        stamps += [s for s in (first, *map(_timestamp, tail)) if s]
+    return (min(stamps)[:10], max(stamps)[:10]) if stamps else ("", "")
+
+
+def _timestamp(raw):
     try:
-        return str(Path(abs_path).resolve().relative_to(PROJECT_ROOT))
-    except (ValueError, OSError):
-        return None
+        entry = json.loads(raw)
+    except json.JSONDecodeError:
+        return ""
+    return (entry.get("timestamp") or "") if isinstance(entry, dict) else ""
 
 
 def collect_on_demand_files():
@@ -193,6 +237,7 @@ def build_report():
     never = sorted(f for f in on_disk if counts.get(f, 0) == 0)
     ranked = sorted(used.items(), key=lambda kv: (-kv[1], kv[0]))
     n_sessions = len(list(TRANSCRIPT_DIR.glob("*.jsonl"))) if TRANSCRIPT_DIR.is_dir() else 0
+    first, last = session_date_range(TRANSCRIPT_DIR)
     return {
         "ranked": [
             {"file": f, "reads": n, "last_read": last_seen.get(f, "")[:10]}
@@ -201,6 +246,8 @@ def build_report():
         "never_read": never,
         "on_demand_total": len(on_disk),
         "transcript_count": n_sessions,
+        "first_session": first,
+        "last_session": last,
     }
 
 
@@ -208,18 +255,24 @@ def main():
     args = set(sys.argv[1:])
     report = build_report()
 
+    if not report["transcript_count"]:
+        print(f"no transcripts found, no verdict ({TRANSCRIPT_DIR})", file=sys.stderr)
+        return 2
+
     if "--json" in args:
         print(json.dumps(report, indent=2))
-        return
+        return 0
+
+    span = f"{report['first_session']} to {report['last_session']}"
 
     if "--never" in args:
-        print(f"NEVER-READ on-demand files "
+        print(f"NEVER-READ on-demand files, sessions {span} "
               f"({len(report['never_read'])} of {report['on_demand_total']}):")
         for f in report["never_read"]:
             print(f"  {f}")
-        return
+        return 0
 
-    print(f"File-usage audit — {report['transcript_count']} sessions scanned, "
+    print(f"File-usage audit — {report['transcript_count']} sessions scanned ({span}), "
           f"{report['on_demand_total']} on-demand files on disk\n")
     print("Most-read on-demand files (reads | last read | file):")
     for row in report["ranked"][:25]:
@@ -232,7 +285,8 @@ def main():
           "dispatched via Task under-count (see header). A never-read file is a "
           "migration/prune CANDIDATE — its trigger may simply never have fired. "
           "Human judgment decides.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

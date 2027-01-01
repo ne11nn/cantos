@@ -14,7 +14,7 @@ Find the best available sources for a given research question or claim, create a
 
 ## Inputs
 
-- `project_context.md` — research question, claim direction, assignment constraints (format, source type requirements, number needed)
+- `projects/<project>/context.md` — research question, claim direction, assignment constraints (format, source type requirements, number needed)
 - Number of sources required
 - Any source type constraints (scholarly only, news allowed, editorials allowed, etc.)
 
@@ -31,9 +31,9 @@ Run parallel web searches covering each angle. Aim for 1.5–2x the number of so
 
 **Search principles:**
 - Include publication type terms to surface the right source tier (e.g., "peer-reviewed," "study," "news," "editorial")
-- Search for specific data points, not just topics (e.g., "SpaceX NASA contract cost savings" not just "SpaceX NASA")
+- Search for specific data points, not just topics (e.g., "four-day week trial productivity results" not just "four-day week")
 - Run separate searches for the "it works" and "it doesn't work" sides if the argument is nuanced
-- Fetch promising articles to confirm author names and publication dates before writing source files
+- Open each promising article to confirm the author and the date before you write its source file. Never cite from a search snippet
 
 ---
 
@@ -74,7 +74,7 @@ Fields to complete:
 
 ---
 
-## Step 4 — Present Summary to the user
+## Step 4 — Present the summary
 
 After all source files are created, output a numbered list with:
 

@@ -211,7 +211,7 @@ This is fire-and-forget. Do not show the user the helper's JSON output; only the
 
 ### Ask the User
 
-**After presenting findings**, use targeted questions based on what was actually found. STOP and call the AskUserQuestion tool to clarify. These answers will shape the action plan.
+If the findings leave a real choice that only the user can make, ask about it. If the user already asked for the fixes, or the order is clear from severity, skip the questions and go to Recommended Actions.
 
 Ask questions along these lines (adapt to the specific findings; do NOT ask generic questions):
 

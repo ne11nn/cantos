@@ -1,3 +1,5 @@
+> **In Cantos:** without native image generation, the only approval stop is the direction pick. Build two or three directions as a live HTML preview and let the user choose. Ask discovery questions only when the request, `context.md` and the project's brand doc leave a real gap, in one round. Do not stop for a text brief: state it in 3 to 5 bullets and go on to the preview. With native image generation (Codex craft), wait for the user's confirmation before [codex.md](codex.md) Step A, and follow the approval steps there. If the user delegated the choice, choose and proceed.
+
 Shape the UX and UI for a feature before any code is written. This command produces a **design brief**: a structured artifact that guides implementation through discovery, not guesswork.
 
 **Scope**: Design planning only. This command does NOT write code. It produces the thinking that makes code good.
@@ -10,22 +12,12 @@ Most AI-generated UIs fail not because of bad code, but because of skipped think
 
 ## Phase 1: Discovery Interview
 
-**Do NOT write any code or make any design decisions during this phase.** Your only job is to understand the feature deeply enough to make excellent design decisions later.
-
-This is a required interaction, not optional guidance. Ask these questions in conversation, adapting based on answers. Don't dump them all at once; have a natural dialogue. STOP and call the AskUserQuestion tool to clarify.
+Understand the feature well enough to make good design decisions before you write code. The headings below are what you need to know, not a script to read out. Most answers are already in the request, `context.md`, the project's brand doc and the existing code.
 
 ### Interview cadence
 
-Discovery includes at least one user-answer round unless PRODUCT.md, DESIGN.md, or an already-confirmed brief directly answers the needed inputs. With a sparse prompt, do **not** synthesize a complete brief for confirmation on the first response.
-
-- Use the harness's structured question tool when one exists. Otherwise, ask directly in chat and stop.
-- Ask **2-3 questions per round**, then wait for answers.
-- Treat PRODUCT.md and DESIGN.md as anchors; they reduce repeated questions but do **not** replace shape for craft. Shape is task-specific.
-- One round is the default. Add a second only if the first answers leave material gaps. Don't run a second round just to feel thorough.
-- Round 1 should clarify purpose, audience/context, content/scope, and (for brand) visual direction.
-- Round 2, when needed, fills in whatever's still genuinely missing.
-
-**Assert-then-confirm, not menu-with-escape.** When PRODUCT.md and the user's prompt make one option obvious, name it and ask the user to confirm or override. Don't enumerate "Restrained / Committed / Or something else?" as a real choice; "This reads as Restrained, confirm?" beats a four-option menu when the answer is already clear.
+- If a real gap remains, ask 2-3 questions in one round, in the format of `.claude/rules/communication-style.md`.
+- If the inputs make one option obvious, take it and say so in the brief ("This reads as Restrained").
 
 ### Purpose & Context
 - What is this feature for? What problem does it solve?
@@ -42,7 +34,7 @@ Discovery includes at least one user-answer round unless PRODUCT.md, DESIGN.md, 
 
 ### Design Direction
 
-Force a visual decision on three fronts. Skip anything PRODUCT.md or DESIGN.md already answers; ask only what's missing.
+Make a visual decision on three fronts. Skip anything the project's docs already answer.
 
 - **Color strategy for this surface.** Pick one: Restrained / Committed / Full palette / Drenched. Can override the project default if the surface earns it (e.g. a drenched hero inside an otherwise Restrained product).
 - **Theme via scene sentence.** Write one sentence of physical context for this surface: who uses it, where, under what ambient light, in what mood. The sentence forces dark vs light. If it doesn't, add detail until it does.
@@ -50,7 +42,7 @@ Force a visual decision on three fronts. Skip anything PRODUCT.md or DESIGN.md a
 
 ### Scope
 
-Always ask. Sketch quality and shipped quality are different outputs; don't guess between them.
+Sketch quality and shipped quality are different outputs. Read which one the request needs, and state it in the brief.
 
 - **Fidelity.** Sketch / mid-fi / high-fi / production-ready?
 - **Breadth.** One screen / a flow / a whole surface?
@@ -77,7 +69,7 @@ After the discovery interview, generate a small set of visual direction probes *
 - The requested fidelity is **mid-fi, high-fi, or production-ready**. Skip for sketch-only planning.
 - The current harness gives you native image generation (Codex's `image_gen`, an equivalent MCP tool, or similar). Don't ask the user to install APIs or tooling.
 
-When those conditions are met, this step is mandatory. If image generation isn't natively available, do not ask the user to install APIs or tooling. State in one line that the image step is skipped because the harness lacks native image generation, then proceed. The one-line announcement is required, not optional; it forces a conscious decision instead of letting the step quietly evaporate.
+When those conditions are met, run this step. Without native image generation, skip it: the live HTML preview does the same job.
 
 Use probes to explore visual lanes, not to replace the brief.
 
@@ -107,20 +99,16 @@ The probes should differ in primary visual direction (hierarchy, topology, densi
 - Do **not** treat generated imagery as final UX specification, final copy, or final accessibility behavior.
 - Do **not** use this step for minor refinements of existing work. It's for shaping a new surface or clarifying a big directional choice.
 
-If image generation isn't natively available, announce the skip in one line and proceed to the design brief.
-
 ## Phase 2: Design Brief
 
-After the interview and any required probes, present a brief and **end your response**. The user must confirm before any implementation runs. Do not present a brief and then continue to code in the same response, even if the brief feels obvious to you. The user's confirmation is the gate.
+After discovery and any probes, state the brief. When shape runs alone, it ends there. For Codex craft, wait for confirmation. Otherwise go on to the preview.
 
 **Choose the brief shape based on how clear the answers are:**
 
-- **Compact form (3-5 bullets)** when discovery was crisp and the original prompt + PRODUCT.md already pinned scope, content, and direction. State what you're building, the visual lane, and end with one or two specific questions or a clear "confirm or override?" prompt. This is the default for typical craft requests with a clear prompt.
+- **Compact form (3-5 bullets)** when discovery was crisp and the original prompt + PRODUCT.md already pinned scope, content, and direction. State what you're building and the visual lane. This is the default.
 - **Full structured form (sections below)** when the task is genuinely ambiguous, multi-screen, or when the user asked for shape as a standalone step. Use this when the discipline of structure earns its weight.
 
-Don't pad a clear brief into a long one to look thorough. A 70-line brief restating answers the user just gave is noise, not rigor. Equally, don't skip the confirmation pause to look efficient: the pause is the point.
-
-Present the brief, then **stop and wait for explicit confirmation**. You are not the judge of whether the user already approved. Even when the brief feels obviously right, ask once and wait. The pause is what separates shape from premature implementation.
+Don't pad a clear brief into a long one. A 70-line brief that restates answers the user just gave is noise.
 
 ### Brief Structure
 
@@ -158,8 +146,4 @@ Anything genuinely unresolved. Don't list "open questions" you've already recomm
 
 ---
 
-STOP and call the AskUserQuestion tool to clarify. Ask for explicit confirmation of the brief before finishing.
-
-If the user disagrees with any part, revisit the relevant discovery questions. A shape run is incomplete until the user confirms direction.
-
-Once confirmed, the brief is complete. The user can now hand it to /impeccable, or use it to guide any other implementation approach. (If the user wants the full discovery-then-build flow in one step, they should use /impeccable craft instead, which runs this command internally.)
+If the user disagrees with any part, revisit the relevant discovery inputs. The brief can now feed the preview, /impeccable, or any other implementation approach. (/impeccable craft runs this command internally.)

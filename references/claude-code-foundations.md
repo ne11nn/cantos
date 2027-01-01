@@ -1,6 +1,6 @@
 # Claude Code Foundations
 
-Distilled facts from Anthropic's official Claude Code documentation. Cantos and every assistant build on top of this. When the Cantos system diverges from these facts, the divergence must be intentional and documented.
+Distilled facts from Anthropic's official Claude Code documentation. Cantos and every assistant build on top of this. This file covers Claude Code only. For how the same pieces work in Codex, Antigravity and other harnesses, read `references/harnesses.md`. When the Cantos system diverges from these facts, the divergence must be intentional and documented.
 
 Source pages (load on demand if a question gets specific):
 
@@ -34,11 +34,11 @@ The four rules:
 1. **Under 200 lines.** "Longer files consume more context and reduce adherence."
 2. **Specific, not vague.** "'Use 2-space indentation' works better than 'format code nicely.'"
 3. **Conflicts get resolved arbitrarily.** Two rules saying overlapping things produce worse behavior than one well-placed rule.
-4. **Emphasis tunes adherence.** "IMPORTANT" or "YOU MUST" actually moves the needle.
+4. **State a rule once, plainly, with its reason.** Capitals and repeats do not help current models, and they make a rule fire where it should not.
 
-Anthropic's include/exclude table (verbatim):
+Anthropic's include/exclude table:
 
-| ✅ Include | ❌ Exclude |
+| Include | Exclude |
 | --- | --- |
 | Bash commands Claude can't guess | Anything Claude can figure out by reading code |
 | Code style rules that differ from defaults | Standard language conventions Claude already knows |
@@ -50,7 +50,7 @@ Anthropic's include/exclude table (verbatim):
 
 Pruning test: "Would removing this cause Claude to make mistakes?" If not, cut it.
 
-CLAUDE.md @-imports load at session start alongside the parent file. They count toward context cost. Use them for organization, not size reduction — split into skills if you need true on-demand loading.
+CLAUDE.md @-imports load at session start alongside the parent file. They count toward context cost. Use them for organization, not size reduction — split into skills if you need true on-demand loading. **Nested @-imports may not chain-expand:** an @-import written inside a file that is itself @-imported can stay inert, its target never reaching context (observed in practice: a brain file's own @-imports did not load when `CLAUDE.md` imported the brain file). Never design around chained imports — inline what must load, or point to it as an on-demand reference discovered via the registry.
 
 ---
 
@@ -92,10 +92,8 @@ Mechanics:
 When to spawn one:
 
 - The task would otherwise dump heavy artifacts (logs, search dumps, transcripts) into the main conversation.
-- The task benefits from a narrow tool whitelist or a cheaper model (Haiku for read-only research).
+- The task benefits from a narrow tool whitelist or a cheaper model.
 - The task needs to run in isolation (worktree, sandbox).
-
-Cost-control hint: route read-heavy research to Haiku-backed sub-agents. The main conversation only sees the summary.
 
 ---
 
@@ -105,9 +103,9 @@ Cost-control hint: route read-heavy research to Haiku-backed sub-agents. The mai
 
 Hooks are shell commands run by the harness at fixed lifecycle events:
 
-- `PreToolUse` — before a tool runs (can block by exiting non-zero)
+- `PreToolUse` — before a tool runs (can block, with exit code 2 or a deny decision)
 - `PostToolUse` — after a tool runs (run linter after Edit/Write, log audit trail)
-- `Stop` — when the session ends
+- `Stop` — when Claude finishes a response (`SessionEnd` fires when the session ends)
 - `SessionStart` — when a session begins (inject context, set up environment)
 - `WorktreeCreate` — when a new worktree is provisioned
 - `InstructionsLoaded` — fires after CLAUDE.md and rules load (useful for debugging which files loaded)
@@ -123,7 +121,7 @@ When NOT to use a hook:
 - The action requires judgment ("decide if this change deserves a test") — that's a skill or sub-agent
 - The action is rare or context-dependent — that's a workflow
 
-Configuration lives in `.claude/settings.json` under the `hooks` key. Use `update-config` skill to edit safely.
+Configuration lives in `.claude/settings.json` under the `hooks` key. Claude Code's bundled `update-config` skill edits it safely.
 
 ---
 
@@ -165,7 +163,7 @@ Mechanics:
 - `.claude/rules/*.md` — all `.md` files discovered recursively
 - Without `paths:` → loads at session start, same priority as CLAUDE.md
 - With `paths: [glob, glob]` → loads when a matching file enters context (Claude reads it)
-- Subdirectories work — `.claude/rules/frontend/react.md` is auto-discovered
+- Subdirectories work — a `react.md` in `.claude/rules/frontend/` is auto-discovered
 
 When to use rules (vs CLAUDE.md):
 
@@ -195,83 +193,25 @@ When NOT to use rules:
 | `.claude/commands/` | Legacy single-file slash commands | Description always; body on invocation. Skills supersede. |
 | `.claude/output-styles/` | System prompt styles | When selected via `outputStyle` setting |
 | `.claude/worktrees/` | Worktree-related data | N/A (harness uses) |
-| `.mcp.json` *(at project root, not .claude/)* | Project-scoped MCP servers (optional — not shipped; create one only if you want to connect servers) | Connect at session start; tool schemas deferred |
+| `.mcp.json` *(at project root, not .claude/)* | Project-scoped MCP servers (create one only if you connect servers) | Connect at session start; tool schemas deferred |
 | `.worktreeinclude` *(at project root)* | Gitignored files to copy into worktrees | On worktree create |
 
 ---
 
-## 9. The decision tree for new knowledge
+## 9. Where new knowledge goes
 
-> Where does a new lesson, rule, or piece of knowledge belong?
-
-```
-Is it something that MUST happen mechanically every time?
-  → Hook in `.claude/settings.json`
-
-Is it a multi-step procedure or cognitive pattern triggered by keywords?
-  → Skill in `.claude/skills/<name>/`
-
-Does it isolate a heavy task in its own context window?
-  → Sub-agent in `.claude/agents/` (native) or `.assistants/<owner>/sub-agents/` (orchestrator pattern)
-
-Is it path-scoped guidance (applies only when certain files are open)?
-  → Rule in `.claude/rules/<name>.md` with `paths:` frontmatter
-
-Is it project-specific knowledge?
-  → `projects/<name>/context.md`
-
-Is it a tactical library quirk or environment gotcha?
-  → `references/gotchas.md` (loaded on demand)
-
-Is it a cross-cutting principle for one assistant?
-  → Prose section in that assistant's brain file
-  → If structural and blocking: a `## Section (Non-Negotiable)` gate
-  → If just a small standing rule with no prose home: brain file Auto-updates (last resort)
-
-Is it a meaningful one-time choice that affects direction?
-  → `decisions/log.md`
-
-Otherwise → it probably doesn't belong anywhere. Most one-off corrections live and die in the conversation.
-```
-
-`references/brain-file-architecture.md` carries the deeper version of this tree specifically for brain-file Auto-updates routing.
+Routing a new lesson: `references/brain-file-architecture.md`.
 
 ---
 
-## 10. Productivity meta-principles
+## 10. Glossary of common confusions
 
-From Anthropic's best practices, applied to Cantos:
-
-> "Give Claude a way to verify its work. This is the single highest-leverage thing you can do."
-
-In Cantos: every UI task has the Visual Verification Gate; every non-trivial build goes through the Writing Plans discipline (see CLAUDE.md); every implementation passes verification-before-completion.
-
-> "Explore first, then plan, then code."
-
-In Cantos: Cantos's morph decision IS the explore step; the Writing Plans discipline is the plan step; spawning focused sub-agents per slice is the code step.
-
-> "Manage context aggressively. Run `/clear` between unrelated tasks to reset context."
-
-In Cantos: every wrap closes the session intentionally; long sessions are an anti-pattern, multiple morphs in one session is an anti-pattern.
-
-> "Configure your environment."
-
-In Cantos: hooks (brain_update_hook → queue) and permissions are configured in `.claude/settings.json`. MCP servers are optional — connect the ones you need (e.g. Gmail, Notion, GitHub, Calendar) as your assistants require them; none ship pre-configured.
-
-> "Avoid the kitchen sink session."
-
-In Cantos: Cantos morphs once per session and stays in that role. Switching mid-session is explicitly discouraged in CLAUDE.md.
-
----
-
-## 11. Glossary of common confusions
-
-- **CLAUDE.md vs brain files:** CLAUDE.md is Anthropic's mechanism, loaded for every Claude Code session. Brain files (`.assistants/<name>/<name>.md`) are our orchestrator pattern, loaded when Cantos morphs into that assistant. They @-import CLAUDE.md content transitively.
+- **CLAUDE.md vs brain files:** CLAUDE.md is Anthropic's mechanism, loaded for every Claude Code session. Brain files (`.assistants/<name>/<name>.md`) are our orchestrator pattern, loaded when Cantos morphs into that assistant. CLAUDE.md is already loaded, so a brain file never repeats or imports it.
 - **Rules vs references:** Rules in `.claude/rules/` auto-load (unconditional or path-scoped). References in `references/` load on demand or via explicit @-import. Don't double-load by putting a rule in `.claude/rules/` AND @-importing it.
 - **Skills vs sub-agents:** A skill is a reusable instruction set that runs in the main context. A sub-agent runs in its own context window. Skill with `context: fork` straddles — the skill content becomes the sub-agent's task.
-- **Auto-memory vs brain files:** Auto-memory (`.claude/agent-memory/` for sub-agents; project-wide `memory/` for the main session — RETIRED in Cantos) is automatic, machine-written. Brain files are human-curated. Cantos disables project-wide auto-memory; sub-agent auto-memory is still active and should be audited.
+- **Auto-memory vs brain files:** Claude Code writes auto-memory by itself, and no other harness can read it. Cantos turns it off for the main session and uses the shared session log in `memory/sessions/` instead. Sub-agent memory (`.claude/agent-memory/`) still works and should be audited. Brain files are curated by hand.
 - **Decisions vs logs:** `decisions/log.md` is meaningful choices, human-readable, append-only. `logs/` is runtime telemetry from automated tools.
-- **Docs vs references:** `docs/` holds working artifacts (specs, plans) for design work. `references/` holds stable system knowledge.
+- **Docs vs references:** `docs/` holds working artifacts (specs, plans). `references/` holds stable system knowledge.
 
 ---
 

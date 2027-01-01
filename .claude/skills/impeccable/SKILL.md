@@ -1,10 +1,10 @@
 ---
 name: impeccable
-description: Use when the user wants to design, redesign, shape, critique, audit, polish, clarify, distill, harden, optimize, adapt, animate, colorize, extract, or otherwise improve a frontend interface. Covers websites, landing pages, dashboards, product UI, app shells, components, forms, settings, onboarding, and empty states. Handles UX review, visual hierarchy, information architecture, cognitive load, accessibility, performance, responsive behavior, theming, anti-patterns, typography, fonts, spacing, layout, alignment, color, motion, micro-interactions, UX copy, error states, edge cases, i18n, and reusable design systems or tokens. Also use for bland designs that need to become bolder or more delightful, loud designs that should become quieter, live browser iteration on UI elements, or ambitious visual effects that should feel technically extraordinary. Not for backend-only or non-UI tasks.
+description: "Drives frontend UI work: design, redesign, critique, audit, polish, harden or animate websites, landing pages, dashboards, components, forms and empty states. Not for one small spacing or color fix (references/ui-anti-slop.md). Also live browser iteration."
 version: 3.1.1
 user-invocable: true
 argument-hint: "[craft|shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · teach|document|extract|live] [target]"
-license: Apache 2.0. Based on Anthropic's frontend-design skill.
+license: Apache 2.0. Based on Anthropic's frontend-design skill. See NOTICE.md for attribution.
 allowed-tools:
   - Bash(node .claude/skills/impeccable/scripts/*)
 ---
@@ -15,34 +15,23 @@ Designs and iterates production-grade frontend interfaces. Real working code, co
 
 Before any design work or file edits:
 
-1. Load context (PRODUCT.md / DESIGN.md) via the loader script.
+1. Load the project's context (below).
 2. Identify the register and load the matching register reference (brand.md or product.md).
-3. **If the user invoked a sub-command (e.g. `craft`, `shape`, `audit`), load its reference file too.** This is non-negotiable: `craft` without `craft.md` loaded means you'll skip the shape-and-confirm step the user expects.
+3. If the user invoked a sub-command (e.g. `craft`, `shape`, `audit`), load its reference file too.
 
-Skipping these produces generic output that ignores the project.
+In Cantos, `references/ui-anti-slop.md` and the project's own brand doc win where they differ from this skill.
 
 ### 1. Context gathering
 
-Two files, case-insensitive. The loader looks at the project root by default and falls back to `.agents/context/` and `docs/` if the root is clean. Override with `IMPECCABLE_CONTEXT_DIR=path/to/dir` (absolute or relative to cwd).
+Cantos projects normally have no PRODUCT.md or DESIGN.md. Read `projects/<name>/context.md` and the project's brand or style doc, if it has one, and treat them as PRODUCT.md and DESIGN.md everywhere this skill names those two. Do not run `teach` or `document` unless the user asks for it. Ask only what those files do not answer and the design depends on.
 
-- **PRODUCT.md**: required. Users, brand, tone, anti-references, strategic principles.
-- **DESIGN.md**: optional, strongly recommended. Colors, typography, elevation, components.
-
-Load both in one call:
+If the project does have a PRODUCT.md (users, brand, tone, anti-references, principles) or a DESIGN.md (colors, typography, elevation, components), load both in one call. The loader looks at the current directory and falls back to `.agents/context/` and `docs/`. Override with `IMPECCABLE_CONTEXT_DIR=path/to/dir`.
 
 ```bash
 node .claude/skills/impeccable/scripts/load-context.mjs
 ```
 
-Consume the full JSON output. Never pipe through `head`, `tail`, `grep`, or `jq`. The output's `contextDir` field tells you where the files were resolved from.
-
-If the output is already in this session's conversation history, don't re-run. Exceptions requiring a fresh load: you just ran `/impeccable teach` or `/impeccable document` (they rewrite the files), or the user manually edited one.
-
-`/impeccable live` already warms context via `live.mjs`. If you've run `live.mjs`, don't also run `load-context.mjs` this session.
-
-If PRODUCT.md is missing, empty, or placeholder (`[TODO]` markers, <200 chars): run `/impeccable teach`, then resume the user's original task with the fresh context. If the original task was `/impeccable craft`, resume into `/impeccable shape` before any implementation work.
-
-If DESIGN.md is missing: nudge once per session (*"Run `/impeccable document` for more on-brand output"*), then proceed.
+Read the full JSON output. Its `contextDir` field tells you where the files came from. Load once per session, and again only after one of the files changes. `live.mjs` (`/impeccable live`) loads the same context.
 
 ### 2. Register
 
@@ -50,13 +39,13 @@ Every design task is **brand** (marketing, landing, campaign, long-form content,
 
 Identify before designing. Priority: (1) cue in the task itself ("landing page" vs "dashboard"); (2) the surface in focus (the page, file, or route being worked on); (3) `register` field in PRODUCT.md. First match wins.
 
-If PRODUCT.md lacks the `register` field (legacy), infer it once from its "Users" and "Product Purpose" sections, then cache the inferred value for the session. Suggest the user run `/impeccable teach` to add the field explicitly.
+If no file states the register, infer it from who the users are and what the product is for.
 
 Load the matching reference: [reference/brand.md](reference/brand.md) or [reference/product.md](reference/product.md). The shared design laws below apply to both.
 
 ## Shared design laws
 
-Apply to every design, both registers. Match implementation complexity to the aesthetic vision: maximalism needs elaborate code, minimalism needs precision. Interpret creatively. Vary across projects; never converge on the same choices. Claude is capable of extraordinary work. Don't hold back.
+Apply to every design, both registers. Match implementation complexity to the aesthetic vision: maximalism needs elaborate code, minimalism needs precision. Interpret creatively. Vary across projects; never converge on the same choices. You are capable of extraordinary work. Don't hold back.
 
 ### Color
 
@@ -103,6 +92,7 @@ Match-and-refuse. If you're about to write any of these, rewrite the element wit
 - **The hero-metric template.** Big number, small label, supporting stats, gradient accent. SaaS cliché.
 - **Identical card grids.** Same-sized cards with icon + heading + text, repeated endlessly.
 - **Modal as first thought.** Modals are usually laziness. Exhaust inline / progressive alternatives first.
+- **All-caps text and pill-shaped label chips.** Never `text-transform: uppercase` or manually capitalized labels/eyebrows, never pill-shaped "eyebrow" badges. Sentence case and plain text markers only.
 
 ### Copy
 
@@ -154,9 +144,7 @@ Plus two management commands: `pin <command>` and `unpin <command>`, detailed be
 2. **First word matches a command**: load its reference file and follow its instructions. Everything after the command name is the target.
 3. **First word doesn't match**: general design invocation. Apply the setup steps, shared design laws, and the loaded register reference, using the full argument as context.
 
-Setup (context gathering, register) is already loaded by then; sub-commands don't re-invoke `/impeccable`.
-
-If the first word is `craft`, setup still runs first, but [reference/craft.md](reference/craft.md) owns the rest of the flow. If setup invokes `teach` as a blocker, finish teach, refresh context, then resume the original command and target.
+Setup (context gathering, register) is already loaded by then; sub-commands don't re-invoke `/impeccable`. If the first word is `craft`, setup still runs first, and [reference/craft.md](reference/craft.md) owns the rest of the flow.
 
 ## Pin / Unpin
 

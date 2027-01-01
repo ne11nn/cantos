@@ -2,7 +2,8 @@
 """
 Flux image generation tool via NVIDIA NIM API.
 Usage: python tools/cantos/flux.py "prompt" output/path.png [--width W] [--height H]
-Default aspect ratio: 16:9 (1280x720)
+Default aspect ratio: 16:9 (1280x720). --portrait = 768x1360 (9:16).
+Both dimensions must be multiples of 16 between 512 and 1568, AND width*height <= 1,062,400 (the API rejects more).
 """
 
 import argparse
@@ -25,7 +26,8 @@ def load_api_key():
         sys.exit(1)
     return key
 
-def generate_image(prompt: str, output_path: str, width: int = 1280, height: int = 720):
+def generate_image(prompt: str, output_path: str, width: int = 1280, height: int = 720,
+                   seed: int = 0, steps: int = 4):
     api_key = load_api_key()
 
     headers = {
@@ -39,8 +41,8 @@ def generate_image(prompt: str, output_path: str, width: int = 1280, height: int
         "width": width,
         "height": height,
         "cfg_scale": 1.0,
-        "seed": 0,
-        "steps": 4,
+        "seed": seed,
+        "steps": steps,
     }
 
     print(f"Generating image: \"{prompt}\"")
@@ -78,9 +80,14 @@ def main():
     parser.add_argument("output", help="Output file path (e.g. .tmp/image.png)")
     parser.add_argument("--width", type=int, default=1280, help="Image width (default: 1280)")
     parser.add_argument("--height", type=int, default=720, help="Image height (default: 720)")
+    parser.add_argument("--seed", type=int, default=0, help="Seed (default 0; the same prompt+seed is deterministic)")
+    parser.add_argument("--steps", type=int, default=4, help="Diffusion steps (default 4)")
+    parser.add_argument("--portrait", action="store_true", help="9:16 preset, 768x1360 (the largest 9:16 inside the API's 1,062,400-pixel budget)")
     args = parser.parse_args()
 
-    generate_image(args.prompt, args.output, args.width, args.height)
+    if args.portrait:
+        args.width, args.height = 768, 1360
+    generate_image(args.prompt, args.output, args.width, args.height, args.seed, args.steps)
 
 if __name__ == "__main__":
     main()

@@ -14,9 +14,17 @@ package-lock.json
 __pycache__/
 *.pyc
 
-# Claude Code local state
+# Harness local state
 .claude/settings.local.json
 .claude/worktrees/
+.claude/session-state/
+CLAUDE.local.md
+
+# Scheduler output
+logs/**/*.log
+logs/**/*.lock
+logs/**/tick-state.json
+logs/today.md
 .tmp/
 tmp/
 

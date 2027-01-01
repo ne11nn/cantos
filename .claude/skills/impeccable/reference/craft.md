@@ -1,12 +1,14 @@
 # Craft Flow
 
+> **In Cantos:** without native image generation, the only approval stop is the direction pick. Build two or three directions as a live HTML preview and let the user choose. Ask discovery questions only when the request, `context.md` and the project's brand doc leave a real gap, in one round. Do not stop for a text brief: state it in 3 to 5 bullets and go on to the preview. With native image generation (Codex craft), wait for the user's confirmation before [codex.md](codex.md) Step A, and follow the approval steps there. If the user delegated the choice, choose and proceed.
+
 Build a feature with impeccable UX and UI quality: shape the design, land the visual direction, build real production code, inspect and improve in-browser until it meets a high-end studio bar.
 
-Before writing code, you need: PRODUCT.md loaded, register identified and the matching reference loaded, and a confirmed design direction for this task (either from `shape` or supplied by the user). PRODUCT.md is project context, not a task-specific brief.
+Before writing code, you need the project's context loaded, the register identified with its reference loaded, and a design direction for this task: picked in the live preview, supplied by the user, or chosen by you when the choice was delegated.
 
 Treat any approved visual direction (generated mock or stated reference) as a concrete contract for composition, hierarchy, density, atmosphere, signature motifs, and distinctive visual moves. Don't let mocks replace structure, copy, accessibility, or state design. But if the live result lacks the approved direction's major ingredients, the implementation is wrong.
 
-### Gates: do not compress
+### Harnesses with native image generation only: do not compress the gates
 
 Craft has **multiple user gates**, not one. When the harness has native image generation (Codex via `image_gen`), the gate sequence before code is:
 
@@ -17,7 +19,7 @@ Craft has **multiple user gates**, not one. When the harness has native image ge
 
 You must stop at every gate. **Shape confirmation alone is NOT a green light to start coding.** It is the green light to begin codex.md Step A. Compressing gates 2 through 4 because the shape brief felt complete is the dominant failure mode of this flow.
 
-When the harness lacks native image generation, gates 2-4 collapse into the brief itself, and shape confirmation does advance straight to code.
+When the harness lacks native image generation, gates 2-4 do not apply. The pick from the live preview is the gate.
 
 ## Step 0: Project Foundation
 
@@ -29,7 +31,7 @@ Look at the working directory. Run `ls`. Check for:
 - An existing component library or design system: `src/components/`, `app/components/`, a `tokens.css` / `theme.ts`, an `astro.config` `integrations`. Read what's there before adding to it.
 - An existing icon set: `lucide-react`, `@phosphor-icons/react`, `@iconify/*`, hand-rolled SVG sprites in `assets/icons/`. **Use what's already in the project**; don't introduce a second set.
 
-If the directory is empty (greenfield), don't pick a framework silently. Ask the user via the AskUserQuestion tool, with sensible defaults framed by the brief:
+If the directory is empty (greenfield), use the default for the brief and say so in one line. Ask only when the brief really allows two:
 
 ```text
 What should this be built on?
@@ -38,28 +40,22 @@ What should this be built on?
   - Single index.html (one-shot demo, prototype, or a deliberately framework-free experiment)
 ```
 
-Default: Astro for brand briefs, the project's existing framework for product briefs. Ask once; don't re-ask mid-task.
+Default: Astro for brand briefs, the project's existing framework for product briefs.
 
 ## Step 1: Shape the Design
 
-Run /impeccable shape, passing along whatever feature description the user provided. Shape is **required** for craft; it is what produces a confirmed direction.
+Run /impeccable shape, passing along whatever feature description the user provided. If the user already supplied a brief or ran shape separately, use it and skip this step.
 
-Present the shape output and stop. Wait for the user to confirm, override, or course-correct before writing code.
-
-If the user already supplied a confirmed brief or ran shape separately, use it and skip this step.
-
-When the original prompt + PRODUCT.md already answer scope, content, and visual direction with no real ambiguity, the shape output can be **compact** (3-5 bullets stating what you're building and the visual lane, ending with one or two specific questions or "confirm or override"). The full 10-section structured brief is reserved for genuinely ambiguous, multi-screen, or stakeholder-heavy tasks. Don't pad a clear brief into a long one to look thorough; equally, don't skip the pause to look efficient.
+The shape output is normally 3-5 bullets that state what you're building and the visual lane. Keep the full 10-section brief for ambiguous or multi-screen work.
 
 If the harness has native image generation (Codex), a compact shape's "confirm or override" advances to **Step 3 and the codex.md flow**, not to Step 4. Phrase the closing line accordingly: "Confirm or override; once we lock direction, I'll run a couple of palette and reference questions before generating any mocks." This stops the model from reading shape confirmation as code-green.
 
 ## Step 2: Load References
 
-Based on the design brief's "Recommended References" section, consult the relevant impeccable reference files. At minimum, always consult:
+Consult the impeccable reference files that the brief needs:
 
-- [spatial-design.md](spatial-design.md) for layout and spacing
-- [typography.md](typography.md) for type hierarchy
-
-Then add references based on the brief's needs:
+- Layout and spacing? [spatial-design.md](spatial-design.md)
+- Type hierarchy? [typography.md](typography.md)
 - Complex interactions or forms? Consult [interaction-design.md](interaction-design.md)
 - Animation or transitions? Consult [motion-design.md](motion-design.md)
 - Color-heavy or themed? Consult [color-and-contrast.md](color-and-contrast.md)
@@ -70,7 +66,7 @@ Then add references based on the brief's needs:
 
 If the harness has **native image generation** (currently Codex via `image_gen`), this step is mandatory. **Stop and load [codex.md](codex.md)**. It covers palette generation, mock exploration, the approval loop, mock-fidelity inventory, and asset slicing via the `impeccable_asset_producer` subagent. Follow Steps A-F in that file, then return here for Step 4.
 
-If the harness lacks native image generation, **state in one line that the visual-direction-by-generation step is being skipped because the harness lacks native image generation, then proceed**. The one-line announcement is required; it forces a conscious decision instead of letting the step quietly evaporate. The brief is your only visual reference. Implement directly from it, treating any named anchor references and the brief's "Design Direction" as the contract.
+If the harness lacks native image generation, skip this step. The direction the user picked in the preview is the contract, together with any named anchor references.
 
 Whether you generated mocks or not: don't replace required imagery with generic cards, bullets, emoji, fake metrics, decorative CSS panels, or filler copy. Image-led briefs (restaurants, hotels, magazines, photography, hobbyist communities, food, travel, fashion, product) need real or sourced imagery in the build, not CSS scenery.
 
@@ -96,7 +92,7 @@ Implement the feature following the design brief. Build in passes so structure, 
 - **Premium motion.** Use atmospheric blur, filter, mask, shadow, reveal when they improve the experience. Avoid casual layout-property animation, bound expensive effects, verify smoothness in-browser, respect reduced motion, and avoid choreography that blocks task completion.
 - **Maintainable.** Reusable local patterns, clear component boundaries, project conventions. No rasterized UI text or one-off hacks when a local pattern exists.
 - **Technically clean.** Production build passes, no console errors, no avoidable layout shift, no needless dependencies, no broken asset paths.
-- **Ask when uncertain.** If a discovery materially changes the brief or approved direction, stop and ask. Don't guess.
+- **Changed direction.** If a discovery materially changes the approved direction, stop and ask.
 
 ## Step 5: Iterate Visually
 

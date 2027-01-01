@@ -1,6 +1,6 @@
 ---
 name: ux-heuristics
-description: 'Evaluate and improve interface usability using heuristic analysis. Use when the user mentions "usability audit", "UX review", "users are confused", "heuristic evaluation", "form usability", "navigation problems", "Nielsen heuristics", "cognitive walkthrough", or "usability testing". Also trigger when reviewing a design for usability issues, improving form completion rates, or evaluating information architecture and navigation. Covers Nielsens 10 heuristics, severity ratings, and information architecture. For tactical visual design fixes (spacing, type, color, hierarchy), pair with the ui-refactor skill.'
+description: "Usability review with Nielsen's 10 heuristics and severity ratings. Not for visual polish or a redesign (impeccable). Triggers: 'usability audit', 'UX review', 'users are confused', 'heuristic evaluation', 'cognitive walkthrough', 'form usability'."
 license: MIT
 metadata:
   author: wondelai
@@ -17,9 +17,9 @@ Practical usability principles for evaluating and improving user interfaces. Bas
 
 **The foundation:** Users have limited patience and cognitive bandwidth. The best interfaces are invisible -- they let users accomplish goals without ever stopping to wonder "What do I click?" or "Where am I?" Every question mark that pops into a user's head adds to cognitive load and increases the chance they'll leave. Design for scanning, satisficing, and muddling through -- because that's what users actually do.
 
-## Scoring
+## Reporting
 
-**Goal: 10/10.** When reviewing or creating user interfaces, rate them 0-10 based on adherence to the principles below. A 10/10 means full alignment with all guidelines; lower scores indicate gaps to address. Always provide the current score and specific improvements needed to reach 10/10.
+Report findings by the severity scale below, worst first. If the screen is sound, say so. Give a score only when the user asks for one.
 
 ## Krug's Three Laws of Usability
 

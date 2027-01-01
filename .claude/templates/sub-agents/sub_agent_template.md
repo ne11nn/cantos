@@ -1,3 +1,5 @@
+<!-- To spawn it by name, put YAML frontmatter first (name, description, optional tools and model) and add the symlink: workflows/cantos/create_sub_agent.md. A prose prompt-template has no frontmatter. Delete any section below that would be empty. -->
+
 # <Sub-agent Name>
 
 **Owner:** <assistant name>
@@ -23,7 +25,6 @@ This sub-agent operates under the following rules:
 
 1. <specific, checkable rule>
 2. <specific, checkable rule>
-3. <add as many as needed — vague rules are not rules>
 
 ## Does Not
 
@@ -32,11 +33,10 @@ This sub-agent operates under the following rules:
 
 ---
 
-## Procedure
+## Done When
 
-1. <step>
-2. <step>
-3. <continue until complete>
+- <the bar the output must meet, and the validator to run if one exists>
+<!-- Add numbered steps only where the order matters or a step holds a fact the model cannot know. -->
 
 ---
 

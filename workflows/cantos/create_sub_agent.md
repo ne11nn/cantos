@@ -2,21 +2,29 @@
 
 **Owner:** Cantos
 **Accessible by:** All assistants
-**References:** `references/doc-best-practices.md` — apply these conventions when drafting the sub-agent file
-**Objective:** Produce a single, high-quality, registry-registered sub-agent `.md` file on the first attempt.
+**References:** `references/doc-best-practices.md`, `references/sub-agent-conventions.md`
+**Objective:** Produce one sub-agent file that can be started and is in the registry.
 
-All design questions are answered by the assistant itself — this is internal tooling, not a user interview.
+This is internal tooling, so answer the design questions yourself. Do not interview the user.
 
 ---
 
-## Inputs
+## What a sub-agent is
 
-- The task or problem that requires a sub-agent (identified by the calling assistant)
+A separate process that an assistant starts when a task exceeds one context, splits into parallel parts, or needs a fresh reader. It works inside the scope of its owner. Do not split work by default.
 
-## Outputs
+It lives in `.assistants/<owner>/sub-agents/<name>.md`. Any assistant may use it by its path. When the user corrects its output, update its file in the same session.
 
-- `.assistants/<owner>/sub-agents/<name>.md` — sub-agent file
-- `registry/index.md` — updated with new sub-agent row
+There are two ways to start one:
+
+| | Named agent | Prompt template |
+| --- | --- | --- |
+| Frontmatter | `name`, `description`, and optional `tools` and `model` | None |
+| Started | By name | Paste the file's content into the task |
+| Claude Code | Needs a symlink in `.claude/agents/` | No symlink |
+| Codex | Generated copy in `.codex/agents/` | Paste it |
+| Other harnesses | Paste the content | Paste it |
+| Registry `Symlinked` | `Y` | `N` |
 
 ---
 
@@ -24,99 +32,45 @@ All design questions are answered by the assistant itself — this is internal t
 
 ### Step 1 — Check the registry
 
-Read `registry/index.md` under Sub-agents.
+Search `registry/index.md` for the task's noun. If an agent already covers the task, extend it.
 
-- If a sub-agent already covers this task or 80%+ of it, extend that one instead of creating a new file
-- If clear: proceed to Step 2
+### Step 2 — Write the file
 
----
+Start from `.claude/templates/sub-agents/sub_agent_template.md`. State one job, the exact input and output paths, what it must not do, and what it does when an input is missing. Give it only the tools that it needs. Choose the smallest model that can do the job: a small one to collect, a large one to judge.
 
-### Step 2 — Load the design skill
+The file name uses hyphens. For a named agent, the file name, the frontmatter `name` and the symlink are the same word.
 
-Load the `design-sub-agent` skill (`.claude/skills/design-sub-agent/SKILL.md`) and work through every self-interrogation question. Write answers as scratch notes — do not skip any question.
+### Step 3 — Make it callable
 
-If any answer is "I'm not sure," resolve it before moving on. Do not draft until all questions are answered.
+For a named agent, run this from the repo root:
 
----
-
-### Step 3 — Draft the sub-agent
-
-Use `.claude/templates/sub-agents/sub_agent_template.md` as the base. Fill in every section from the scratch notes in Step 2. Leave no placeholder text.
-
----
-
-### Step 4 — Self-review against quality checklist
-
-Run through every item in the skill's quality checklist. If any item fails, fix the draft. Do not write a file that fails the checklist.
-
----
-
-### Step 5 — Write the file
-
-Write to `.assistants/<owner>/sub-agents/<name>.md`. The owning assistant is whoever is running this workflow.
-
----
-
-### Step 5b — Make it dispatchable (decide the dispatch model)
-
-Cantos sub-agents use one of two dispatch models. Decide which applies before registering:
-
-- **Named Claude Code agent** — the file has YAML frontmatter (`name`, `description`, `tools`/`model`) and is meant to be spawned by name via the Task tool (e.g. the folio writing-* agents, the system-audit pair). These are dispatchable ONLY if a symlink exists in `.claude/agents/`; without it the agent is documented-but-uncallable. Create the symlink:
-
-  ```bash
-  ln -s ../../.assistants/<owner>/sub-agents/<filename>.md .claude/agents/<hyphenated-name>.md
-  ```
-
-  The symlink filename is the agent's `name` field, hyphenated; it points at the source file (which may use an underscore). Verify with `ls -la .claude/agents/<hyphenated-name>.md`, then `git add` it.
-- **Prose prompt-template sub-agent** — no frontmatter; spawned by reading the file's content into a Task brief by absolute path (e.g. pylon's `website-builder`). No symlink, `Symlinked = N`.
-
-The registry's `Symlinked` column must match reality — `Y` only if the symlink exists on disk.
-
----
-
-### Step 6 — Update registry
-
-Add to `registry/index.md` under Sub-agents (match the table's existing columns, including `Symlinked`):
-
-```
-| <name> | `.assistants/<owner>/sub-agents/<name>.md` | <owner> | <all or specific assistant> | <Y/N> |
+```bash
+ln -s ../../.assistants/<owner>/sub-agents/<name>.md .claude/agents/<name>.md
+ls -la .claude/agents/<name>.md            # the target must exist
+python3 tools/cantos/sync_codex_agents.py  # the Codex copy
 ```
 
-Set `accessible by` to `all` if any other assistant could plausibly use it. Set `Symlinked` to `Y` only if you created the `.claude/agents/` symlink in Step 5b.
+Without the symlink, Claude Code cannot start it by name. New agents appear in the next session.
 
----
+### Step 4 — Register it
 
-### Step 6b — Update the owning assistant's brain file
-
-Open `.assistants/<owner>/<owner>.md` and add a row to the Sub-agents table:
+Add a row under Sub-agents in `registry/index.md`:
 
 ```
-| <name> | `.assistants/<owner>/sub-agents/<name>.md` | <one-line purpose> |
+| <name> | `.assistants/<owner>/sub-agents/<name>.md` | <owner> | <all or one assistant> | <Y/N> |
 ```
 
-If the brain file has no Sub-agents table yet, add one under a `## Sub-agents` heading.
+If the owner's brain file has a Sub-agents table, add a row there too.
 
-**This step is mandatory.** The registry is a system-wide lookup; the brain file is the assistant's working context. Both must stay in sync. Skipping this is the primary cause of brain files going stale.
+### Step 5 — Try it once
 
----
-
-### Step 7 — Improve this workflow
-
-After every run, before closing:
-
-- Did the sub-agent work correctly on first invocation? If not — what self-interrogation question in Step 2 would have caught the issue? Add or sharpen that question in the skill file.
-- Did the quality checklist miss a failure mode? Add it to the skill.
-- Did the template produce a section that wasn't useful? Remove it from the template.
-- Was anything in these steps ambiguous? Fix it here.
-
-This step is the mechanism by which first-attempt quality improves over time. Every run makes the next run better. Do not skip it.
+Start it on a small real input and read its output. If it misread the task, fix the file, not the next brief.
 
 ---
 
 ## Edge Cases
 
-- **Scope unclear** — re-run the single-responsibility question; if the task can't be stated in one sentence, the sub-agent is too broad; split or narrow before proceeding
-- **Inputs unclear** — trace the exact caller: what files does the calling workflow or assistant produce that this sub-agent will receive?
-- **Duplicate detected** — extend existing sub-agent rather than creating a new one; update its registry row if scope expands
-- **Rules too vague** — write each rule as a numbered checklist item that can be mechanically checked; if you can't do that, the rule isn't specific enough yet
-- **Failure handling unclear** — for each input, ask: what if this is missing or malformed? Document the answer in the Failure Handling section
+- **The task does not fit one sentence.** The sub-agent is too broad. Split it or narrow it.
+- **The inputs are unclear.** Trace the caller. Which files does it really produce?
+- **A rule is vague.** Write each rule so that a reader can check it.
+- **Failure is not described.** For each input, say what happens when it is missing or broken.

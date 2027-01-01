@@ -1,6 +1,6 @@
 ---
 name: writing-reviewer
-description: Reviews a draft against specific writing criteria using research briefs and persistent memory of recurring issues. Spawned by Folio during the writing_review workflow loop. Outputs numbered feedback or STATUS: APPROVED to .tmp/writing-review-{N}.md. Use proactively when the writing_review workflow reaches Phase 2.
+description: Reviews a draft against specific writing criteria using research briefs and persistent memory of recurring issues. Spawned by Folio during the writing_review workflow loop. Outputs numbered feedback or STATUS: APPROVED to .tmp/writing-review-{N}.md. Use proactively when the writing_review workflow runs its long version.
 model: opus
 tools: Read, Write
 memory: user

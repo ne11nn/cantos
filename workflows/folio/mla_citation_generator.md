@@ -32,7 +32,7 @@ For each URL: confirm it is a well-formed URL before fetching. If a URL appears 
 
 ### Step 3 — Fetch and extract metadata
 
-For each URL, use the WebFetch tool to retrieve the page content. Extract the following fields:
+For each URL, fetch the page with your harness's web tool. If it gives only a summary, open the page with the `playwright-cli` skill. Extract the following fields:
 
 **All source types:**
 
@@ -152,20 +152,18 @@ Add a note to `projects/<project>/context.md` that the Works Cited DOCX has been
 
 ### Step 10 — Improve this workflow
 
-After every run, assess before closing:
+If a run showed a gap, fix it before you close:
 
 - Did any step fail or require a workaround? Update the relevant step or edge case section.
 - Did a source type appear that isn't covered in the MLA 9 rules section? Add it.
 - Did `cite.py` produce unexpected output? If it was a script bug, fix the script and note the fix here. If it was a data issue, add it to edge cases.
 - Did the reviewer loop more than once on the same type of error? That's a systemic issue — update the JSON-building step to prevent it upstream.
 
-This workflow improves through use. Don't skip this step.
-
 ---
 
 ## Edge Cases
 
-**Paywalled source.** WebFetch returns an abstract page or login wall rather than the full article. Extract what is visible (title, authors, journal name, volume, issue, year, DOI). The DOI is usually present on the landing page and is all that is needed for a valid citation. Note in `context.md` that this source is paywalled.
+**Paywalled source.** The fetch returns an abstract page or login wall rather than the full article. Extract what is visible (title, authors, journal name, volume, issue, year, DOI). The DOI is usually present on the landing page and is all that is needed for a valid citation. Note in `context.md` that this source is paywalled.
 
 **No author listed.** Set `authors: []`. The title becomes the leading element in the citation and the sort key. Strip leading "A", "An", or "The" for alphabetical sorting only — the title is displayed as-is.
 
@@ -233,7 +231,7 @@ Jan. Feb. Mar. Apr. May June July Aug. Sept. Oct. Nov. Dec.
 **cite.py fails with `ModuleNotFoundError: No module named 'docx'`**
 Run `pip3 install -r tools/folio/requirements.txt` from the project root. If using a virtual environment, activate it before running cite.py.
 
-**WebFetch returns a 403 or login page**
+**The fetch returns a 403 or a login page**
 The source is paywalled. Extract what is visible from the landing page. If only the DOI is available, that is sufficient for a complete citation.
 
 **Reviewer loops more than 3 times**

@@ -14,6 +14,10 @@ _TBD — placeholder._ The applications and platforms you work in day to day (e.
 
 _TBD — placeholder._ Define your own task schema during setup — what fields a task carries (e.g. title, priority, status, due date), and how you organize them. Lyren follows whatever schema you specify here.
 
+## Harnesses and machines
+
+_TBD — placeholder._ Which coding harnesses you use (Claude Code, Codex, Antigravity, another), and which machine runs Cantos.
+
 ## MCP servers connected
 
 _TBD — placeholder._ List the MCP connectors you've connected (e.g. Gmail, Google Calendar, Notion, Google Drive, GitHub). Lyren works through these connectors and always drafts before sending or changing anything.

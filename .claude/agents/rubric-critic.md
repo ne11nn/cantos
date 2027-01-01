@@ -1,0 +1,1 @@
+../../.assistants/cantos/sub-agents/rubric-critic.md

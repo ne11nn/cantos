@@ -101,11 +101,11 @@ Brand surfaces lean on imagery. A restaurant, hotel, magazine, or product landin
 - Monospace as lazy shorthand for "technical / developer." If the brand isn't technical, mono reads as costume.
 - Large rounded-corner icons above every heading. Screams template.
 - Single-family pages that picked the family by reflex, not voice. (A single family chosen deliberately is fine.)
-- All-caps body copy. Reserve caps for short labels and headings.
+- All-caps text.
 - Timid palettes and average layouts. Safe = invisible.
 - Zero imagery on a brief that implies imagery (restaurant, hotel, food, travel, fashion, photography, hobbyist). Colored blocks where a hero photo belongs.
 - Defaulting to editorial-magazine aesthetics (display serif + italic + drop caps + broadsheet grid) on briefs that aren't magazine-shaped. Editorial is ONE aesthetic lane, not the default brand aesthetic.
-- Repeated tiny uppercase tracked labels above every section heading. A single strong kicker can be voice; repeating it as section grammar is AI scaffolding unless it's a deliberate, named brand system.
+- Repeated tiny uppercase tracked labels above every section heading.
 
 ## Brand permissions
 

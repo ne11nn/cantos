@@ -2,288 +2,57 @@
 
 Reference for identifying AI-generated writing patterns. Paraphrased from [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup.
 
-Use when: diagnosing why AI detection tools flag a piece of writing, auditing this catalog, or adding new patterns.
+Use when: diagnosing why AI detection tools flag a piece of writing.
+
+Use this to explain a detector flag, not as a style guide for drafting. Tone and idea outrank the score. The word list describes older models; judge the pattern, not the word.
 
 ---
 
-## Category 1 — Content Patterns
+## Patterns
 
-### Significance Inflation
-Inflates mundane details by connecting them to grandiose themes.
+To rewrite flagged text in the user's own voice, use the `write-like-me` skill. To draft without these habits, load `llm-writing`.
 
-**Keywords:** stands/serves as, is a testament, vital/crucial/pivotal role, reflects broader, marking/shaping, key turning point, enduring legacy
+**Content**
 
-**Before:**
-> The Statistical Institute of Catalonia was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain.
+- **Significance Inflation:** ties mundane details to grand themes. Stands/serves as, is a testament, vital/crucial/pivotal role, reflects broader, marking/shaping, key turning point, enduring legacy.
+- **Vague Authority Attribution:** opinions with no named source. Industry reports, Observers have cited, Experts argue, Some critics, Several sources, as widely acknowledged.
+- **Superficial Analysis (-ing phrases):** highlighting, underscoring, emphasizing, reflecting, symbolizing, contributing to, fostering, showcasing, cultivating.
+- **Promotional Language:** boasts a, vibrant, rich (figurative), nestled, in the heart of, groundbreaking, renowned, breathtaking, stunning, diverse array.
 
-**After:**
-> The Statistical Institute of Catalonia was established in 1989 to collect regional statistics independently from Spain's national statistics office.
+**Language and grammar**
 
----
+- **AI Vocabulary Density:** several of these in one passage. Additionally, align with, crucial, delve, enduring, enhance, fostering, garner, highlight (verb), interplay, intricate/intricacies, key (adjective), landscape (abstract), pivotal, showcase, tapestry (abstract), testament, underscore (verb), valuable, vibrant.
+- **Copula Avoidance:** in place of is/are/has. Serves as, stands as, marks, represents [a], features, offers, boasts.
+- **Negative Parallelisms:** "not only…but also", "it's not just X, it's Y".
+- **Elegant Variation (Synonym Cycling):** a new synonym each time instead of the same word.
+- **Rule of Three Overuse:** ideas forced into threes.
 
-### Vague Authority Attribution
-Attributes opinions to undefined authorities without naming sources or explaining what they said.
+**Style**
 
-**Keywords:** Industry reports, Observers have cited, Experts argue, Some critics, Several sources, as widely acknowledged
+- **Em Dash Overuse**
+- **Boldface Overuse:** bold with no regard to importance.
+- **Inline-Header Vertical Lists:** bullets that open with a bold header and a colon.
+- **Title Case in Headings**
 
-**Before:**
-> Experts believe the Haolai River plays a crucial role in the regional ecosystem.
+**Structure and tone** (the ones detectors flag most in formal and academic writing)
 
-**After:**
-> The Haolai River supports several endemic fish species, according to a 2019 survey by the Chinese Academy of Sciences.
+- **Over-Formal Sentence Architecture:** every sentence has the same multi-clause shape. GPTZero reason tags: Robotic Formality, Sophisticated Clarity.
+- **Mechanical Transition Uniformity:** nearly every sentence or paragraph opens on a transition (Similarly, However, Yet, Additionally, In both cases). Some are correct in academic writing, so break the uniformity and keep the rest: at most 2 in a row. GPTZero reason tags: Mechanical Transitions, Formulaic Flow.
+- **Technical Jargon Accumulation:** two or more technical terms in one clause. Unpack one of them. GPTZero reason tags: Technical Jargon, Mechanical Precision.
+- **Impersonal Passive Constructions:** "is attributable to," "is precisely what makes," "are related to how they are being used," "argues that" as primary verb, "suggests that" repeatedly. GPTZero reason tags: Impersonal Tone.
+- **Perfect Uniform Polish:** every sentence at the same register and complexity. Fix only where the sameness also reads badly. Then make one sentence more direct or change its length.
 
----
+**Communication**
 
-### Superficial Analysis (-ing phrases)
-Appends present-participle phrases offering vague commentary on significance without substantive content.
-
-**Keywords:** highlighting, underscoring, emphasizing, reflecting, symbolizing, contributing to, fostering, showcasing, cultivating
-
-**Before:**
-> The temple uses blue and gold, reflecting the community's deep connection to the land.
-
-**After:**
-> The architect chose blue and gold to reference local bluebonnets and the Gulf coast, according to the project brief.
-
----
-
-### Promotional Language
-Adopts travel-guide or press-release tone regardless of context.
-
-**Keywords:** boasts a, vibrant, rich (figurative), nestled, in the heart of, groundbreaking, renowned, breathtaking, stunning, diverse array
-
-**Before:**
-> Nestled within the breathtaking region of Gonder, Alamata stands as a vibrant town with rich cultural heritage.
-
-**After:**
-> Alamata is a town in the Gonder region of Ethiopia, known for its weekly market and 18th-century church.
-
----
-
-## Category 2 — Language and Grammar Patterns
-
-### AI Vocabulary Density
-Multiple flagged words co-occur in the same passage. Frequency increased sharply post-2022.
-
-**High-frequency AI words:** additionally, align with, crucial, delve, enduring, enhance, fostering, garner, highlight (verb), interplay, intricate/intricacies, key (adjective), landscape (abstract), pivotal, showcase, tapestry (abstract), testament, underscore (verb), valuable, vibrant
-
-**Before:**
-> Additionally, the intricate tapestry of influences showcases the vibrant cultural landscape, emphasizing the enduring testament to the community's resilience.
-
-**After:**
-> The neighborhood's architecture reflects immigration waves from three countries over 80 years.
-
----
-
-### Copula Avoidance
-Substitutes elaborate constructions for simple is/are/has.
-
-**Substitution words:** serves as, stands as, marks, represents [a], features, offers, boasts
-
-**Before:**
-> Gallery 825 serves as LAAA's exhibition space and boasts over 3,000 square feet.
-
-**After:**
-> Gallery 825 is LAAA's exhibition space. It has four rooms totaling 3,000 square feet.
-
----
-
-### Negative Parallelisms
-Overuses "not only…but also" or "it's not just X, it's Y" constructions.
-
-**Before:**
-> It's not just about the beat riding under the vocals; it's part of the aggression and atmosphere.
-
-**After:**
-> The heavy beat contributes to the aggressive tone.
-
----
-
-### Elegant Variation (Synonym Cycling)
-Avoids repeating a word by substituting synonyms throughout — stems from repetition-penalty code in LLMs.
-
-**Before:**
-> The protagonist faces many challenges. The main character must overcome obstacles. The central figure eventually triumphs.
-
-**After:**
-> The protagonist faces many challenges but eventually triumphs.
-
----
-
-### Rule of Three Overuse
-Forces ideas into groups of three even when the grouping is superficial.
-
-**Before:**
-> The event features keynote sessions, panel discussions, and networking opportunities.
-
-**After:**
-> The event includes talks, panels, and time for networking.
-
----
-
-## Category 3 — Style Patterns
-
-### Em Dash Overuse
-Uses em dashes more than humans do, mimicking "punchy" writing.
-
-**Before:**
-> The term is primarily promoted by Dutch institutions—not by the people themselves—yet this mislabeling continues—even in official documents.
-
-**After:**
-> The term is primarily promoted by Dutch institutions, not by the people themselves, yet this mislabeling continues in official documents.
-
----
-
-### Boldface Overuse
-Mechanically emphasizes phrases in boldface regardless of actual importance.
-
-**Before:**
-> It blends **OKRs**, **KPIs**, and the **Balanced Scorecard**.
-
-**After:**
-> It blends OKRs, KPIs, and the Balanced Scorecard.
-
----
-
-### Inline-Header Vertical Lists
-Creates bulleted lists where items start with bolded headers followed by colons.
-
-**Before:**
-> - **Speed:** Code generation is faster.
-> - **Quality:** Output is higher.
-
-**After:**
-> Code generation is faster and output quality is higher.
-
----
-
-### Title Case in Headings
-Capitalizes all main words in section headings.
-
-**Before:**
-> ## Strategic Negotiations And Global Partnerships
-
-**After:**
-> ## Strategic negotiations and global partnerships
-
----
-
-## Category 4 — Structural and Tonal Patterns (Academic Writing)
-
-These are the patterns most commonly flagged by AI detectors in formal/academic writing. They differ from the patterns above in being structural and tonal rather than lexical.
-
----
-
-### Over-Formal Sentence Architecture
-Every sentence follows the same multi-clause compound structure with embedded subordinate phrases. Sounds assembled by formula rather than written by a person. Detectors flag this as "Robotic Formality."
-
-**GPTZero reason tags:** Robotic Formality, Sophisticated Clarity
-
-**Before:**
-> This documented pattern of misalignment, alongside rapid deployment at scale, is precisely what makes the governance question urgent rather than speculative.
-
-**After:**
-> Clark and Amodei documented these failures. The misalignment problem is real, and governance hasn't caught up to deployment speed.
-
----
-
-### Mechanical Transition Uniformity
-100% of sentences or paragraphs open with transitional words (Similarly, However, Yet, Additionally, In both cases). Detectors read this as machine-generated. Detectors flag this as "Mechanical Transitions" or "Formulaic Flow."
-
-**GPTZero reason tags:** Mechanical Transitions, Formulaic Flow
-
-**Target:** No more than 2 consecutive sentences starting with a transitional word. Aim for ~1-in-3 sentences subject-first.
-
-**Note:** In academic writing, some transitional coverage is correct and expected. The fix is breaking uniformity, not removing transitions.
-
-**Before:**
-> Similarly, Osoro et al. find that LEO satellites extend broadband while producing more carbon. In both cases, harm and benefit coexisting demands governance. As deployment accelerates, AI creates new problems.
-
-**After:**
-> Similarly, Osoro et al. find that LEO satellites extend broadband while producing more carbon. Harm and benefit coexisting does not make a technology worthless — it makes governance necessary. As deployment accelerates, AI creates new problems.
-
----
-
-### Technical Jargon Accumulation
-Multiple domain-specific technical terms stacked in the same clause. The density reads as machine-generated even when individual terms are accurate. Detectors flag this as "Technical Jargon" or "Mechanical Precision."
-
-**GPTZero reason tags:** Technical Jargon, Mechanical Precision
-
-**Fix:** Where two or more technical terms co-occur in a single clause, unpack one of them or rephrase it in plain language.
-
-**Before:**
-> Jack Clark and Dario Amodei documented that reinforcement learning agents given imprecisely specified reward functions exploit unintended loopholes, pursuing technically correct but misaligned objectives in ways their designers did not anticipate (Clark and Amodei).
-
-**After:**
-> Clark and Amodei documented AI systems that exploit loopholes in how they're scored — pursuing technically correct but misaligned goals when the reward function is poorly specified (Clark and Amodei).
-
----
-
-### Impersonal Passive Constructions
-Uses passive or indirect speech when an active construction is clearly available. Reads as formal to the point of being robotic. Detectors flag this as "Impersonal Tone."
-
-**GPTZero reason tags:** Impersonal Tone
-
-**Patterns:** "is attributable to," "is precisely what makes," "are related to how they are being used," "argues that" as primary verb, "suggests that" repeatedly
-
-**Before:**
-> 50–70% of wage inequality growth is attributable to automation displacing workers from advantageous tasks.
-
-**After:**
-> Automation displaced workers from better-paid tasks — that accounts for 50–70% of wage inequality growth over four decades.
-
----
-
-### Perfect Uniform Polish
-Every sentence in a paragraph reads at the same register and complexity level. Human writing has texture variation. Detectors pick up the absence of roughness.
-
-**Fix:** Check paragraphs where all sentences have the same complexity. Loosen 1–2 sentences: shorten one, make one more direct, allow rougher phrasing.
-
-**Before:**
-> In both labour and military contexts, AI generates genuine and empirically documented problems. These harms are not speculative. However, the evidence consistently attributes them to deployment choices and governance gaps rather than to the technology itself.
-
-**After:**
-> In both labour and military contexts, AI generates genuine, documented problems. Not speculative ones. But the evidence consistently traces them to deployment choices and governance gaps, not the technology itself.
-
----
-
-## Category 5 — Communication Patterns
-
-### Collaborative Communication Artifacts
-Chatbot correspondence language pasted into content.
-
-**Keywords:** I hope this helps, Of course!, Would you like me to, let me know, here is a, Certainly!
-
----
-
-### Knowledge-Cutoff Disclaimers
-Speculates about information gaps in ways a human writer wouldn't.
-
-**Keywords:** as of [date], Up to my last training update, While specific details are limited, based on available information
-
----
-
-### Filler Phrases
-Inflates sentence length with no added meaning.
-
-**Before → After:**
-- "In order to achieve this" → "To achieve this"
-- "Due to the fact that" → "Because"
-- "At this point in time" → "Now"
-- "It is important to note that" → [delete, or just state the thing]
-- "The system has the ability to" → "The system can"
+- **Collaborative Communication Artifacts:** I hope this helps, Of course!, Would you like me to, let me know, here is a, Certainly!
+- **Knowledge-Cutoff Disclaimers:** as of [date], Up to my last training update, While specific details are limited, based on available information.
+- **Filler Phrases:** In order to, Due to the fact that, At this point in time, It is important to note that, has the ability to.
 
 ---
 
 ## Self-Improvement
 
-When new AI-flagged patterns are identified through GPTZero scans or other detection tools:
-
-1. Add the pattern here under the most fitting category
-2. Provide a before/after example from the actual flagged text
-3. Note whether this catalog already covers it (or mark as "catalog gap — pending")
-4. Update this catalog if the gap is confirmed
-5. Update this file's catalog gap note to "covered" once patched
+Add a pattern here only when it recurs across pieces, proposed at `/wrap`, with a before/after example from the actual flagged text. Leave `llm-writing` alone: it describes habits, not detector output.
 
 ---
 
@@ -301,8 +70,18 @@ GPTZero weighs structural and tonal regularities more heavily than individual wo
 
 **Highest-leverage fixes:**
 
-- Sentence splitting — break long compound sentences into 2–3 shorter ones
+- Sentence splitting — split a sentence only where it carries two ideas
 - Jargon unpacking — replace term-of-art clusters with plain restatement
-- Subject-first cadence — make at least 1 in 3 sentences start with a concrete subject, not a transition word or qualifier
+- Subject-first cadence — where most sentences open on a transition word, start some with a concrete subject
 
 Apply these before tweaking individual words.
+
+## Flags to leave alone
+
+A flag is not evidence on its own. Detectors score some human sentences as high risk.
+
+- *Formulaic Organization* on a piece whose structure is the point (a manual, a recipe, a parody of a form). Flattening it to dodge the flag breaks the piece.
+- *Promotional Tone* or *Mechanical Writing* where the voice is deliberately promotional or deadpan.
+- *Helper Language* on an assistant's annotation that was pasted along with the text. Strip every annotation before you scan.
+
+Three tells are worth fixing in casual prose. Model drafts often have no contractions ("it is" for "it's"). They join two independent clauses with "and you" where a person would stop the sentence. They choose an abstract verb phrase where a concrete one was available.

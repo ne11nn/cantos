@@ -29,7 +29,7 @@ Do not build anything until Step 3 is complete and the user has approved the dra
 
 ### Step 1 — Check the registry
 
-Read `registry/index.md`.
+Search `registry/index.md` for the proposed name and domain.
 
 - Confirm no assistant with this name already exists
 - Check whether any existing assistant already covers the requested scope
@@ -56,14 +56,14 @@ Ask all questions before designing anything. Group into three rounds so it doesn
 7. Does it own any existing projects in `projects/`? Which ones?
 8. Are there constraints it must always operate under? (citation format, word limits, tone, audience, organizational policy, etc.)
 
-**Round 3 — WAT setup**
+**Round 3 — Tools and workflows**
 
 9. Does it need Python tools from day one, or should they emerge from use?
 10. Does it need workflows from day one, or should they emerge from use?
 11. Will it spawn sub-agents? If so, for what kinds of tasks?
 12. Are there MCP tools or external systems it relies on? (Gmail, Notion, Google Calendar, GitHub, etc.)
 
-If any answer is vague, ask one follow-up before moving on. Don't proceed to Step 3 with unanswered questions. In plan mode, run the full interview via AskUserQuestion *before* writing the plan or calling ExitPlanMode — never fold interview questions into plan assumptions or defer them to the assistant's first working session. An approved plan built on guessed answers is a failed interview, not a completed one. This interview-first discipline is non-negotiable.
+If any answer is vague, ask one follow-up before moving on. Don't proceed to Step 3 with unanswered questions. If your harness has a plan mode, run the interview *before* you write the plan. Never turn an open question into an assumption in the plan, and never leave it for the assistant's first session. An approved plan built on guessed answers is a failed interview.
 
 ---
 
@@ -98,12 +98,12 @@ Use `.claude/templates/assistants/brain_template.md` as the base. Do not copy fr
 
 Sections to complete:
 
-- Reference read-list — copy the opening "On load, read these references" block from `.claude/templates/assistants/brain_template.md` verbatim (root-relative paths, read explicitly). Do NOT use `@references/...` imports: a brain file is loaded by being read, so an `@import` line would not reliably expand and its relative path would resolve wrong.
+- **References to read on load** — only the ones that the assistant needs every time, as root-relative paths. Do not use `@` imports: a brain file is loaded by being read, so they do not expand
 - **Identity** — role, scope sentence, working style, key behaviors, what the user owns vs. what the assistant drives
 - **Active Projects** — table (or `—` if none yet)
 - **Tools and Workflows** — table (or `—` if none yet)
 - **Sub-agents** — table (or `—` if none yet)
-- **How to Operate** — 4–6 numbered rules, with at least 2 that are domain-specific
+- **How to Operate** — the domain rules that came out of the interview, each one plain sentence with its reason. Leave out what `CLAUDE.md` already says
 - **Continuous Self-Updating** — list of files to keep current after each session
 - **Templates** — if applicable
 - **Bottom Line** — one paragraph: mission, voice, and drive
@@ -148,13 +148,22 @@ Append to `decisions/log.md`:
 
 Before declaring done:
 
-- [ ] `.assistants/<name>/<name>.md` exists and opens with the explicit "On load, read these references" read-list (root-relative paths, not `@`-imports), matching `brain_template.md`
+- [ ] `.assistants/<name>/<name>.md` exists, follows `brain_template.md` and has no `@` imports
 - [ ] Brain file has no placeholder text left unfilled
 - [ ] `registry/index.md` has a row for the new assistant
 - [ ] `CLAUDE.md` Assistant Directory is updated
 - [ ] `decisions/log.md` has the creation entry
 - [ ] Folder structure is in place (tools/, workflows/, sub-agents/, `.claude/templates/<name>/` if needed)
 - [ ] The user has reviewed and confirmed the brain file
+- [ ] `python3 tools/cantos/system_health_check.py` reports no new failure
+
+---
+
+### Step 10 — Tell every list
+
+Search the live tree (without `archives/`) for lists of assistants and update each one: the `CLAUDE.md` directory, `references/system-architecture.md`, `workflows/README.md` and `README.md`. If the assistant has named sub-agents, run `python3 tools/cantos/sync_codex_agents.py`, because Codex reads its own generated copies.
+
+An assistant exists only when every list knows it.
 
 ---
 

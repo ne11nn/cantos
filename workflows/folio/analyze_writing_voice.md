@@ -3,14 +3,14 @@
 **Owner:** folio
 **Objective:** Learn the user's personal writing style from their own samples and synthesize it into reusable, per-register style profiles that the `write-like-me` skill uses to draft in their voice.
 
-This is folio's first-use onboarding for voice. Run it the first time the user wants writing in their own voice and no profile exists yet, or any time they want to resync after adding samples. It mirrors a deep human-analysis: parallel agents each study one slice of the writing, then their findings are synthesized into a usable guide.
+This is folio's first-use onboarding for voice. Run it the first time the user wants writing in their own voice and no profile exists yet, or any time they want to resync after adding samples. Parallel agents each study one slice of the writing, then you combine their findings into one guide.
 
 ---
 
 ## When to run
 
 - The first voice-drafting request, when `references/writing-voice/profile-professional.md` / `profile-creative.md` are still placeholders.
-- `/analyze-writing-voice`, "learn my writing style", "study how I write".
+- "Learn my writing style", "study how I write".
 - Resync, after the user adds or changes samples.
 
 ---
@@ -39,7 +39,7 @@ Guidance to give them: 2 to 5+ pieces per register; more and more varied samples
 
 ## Step 2 — Parallel deep analysis
 
-For each register that has samples, spawn the four `writing-style-analyzer` sub-agents IN PARALLEL — one per dimension. (One register = 4 agents; both = 8.) Pass each agent its `register`, `dimension`, `samples_dir` (`references/writing-voice/samples/{register}/`), and `out_path` (`references/writing-voice/analysis/{register}-{dimension}.md`). Each agent reads all samples in its register, analyzes its one dimension, and writes its findings in the analyzer's required format. Wait for all of them to finish.
+For each register that has samples, spawn the four `writing-style-analyzer` sub-agents IN PARALLEL — one per dimension. (One register = 4 agents; both = 8.) Pass each agent its `register`, `dimension`, `samples_dir` (`references/writing-voice/samples/{register}/`), and `out_path` (`references/writing-voice/analysis/{register}-{dimension}.md`). Each agent reads all samples in its register, analyzes its one dimension, and writes its findings in the analyzer's required format. Wait for all of them to finish. If your harness has no sub-agents, do the four dimensions yourself, one after another.
 
 ---
 

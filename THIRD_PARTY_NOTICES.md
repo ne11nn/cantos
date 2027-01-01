@@ -4,47 +4,35 @@ The MIT [LICENSE](LICENSE) in this repository covers the Cantos system's own fil
 
 Where a skill declares no license, it is bundled as-is, its provenance is unverified, and it is **not** covered by this repository's MIT grant. Treat those as "verify before reuse" — confirm the original source and license yourself before redistributing them or building a commercial product on top of them. If you are unsure about a skill, the safe move is to delete it from `.claude/skills/` before you publish or ship.
 
-## Skills with a declared license or provenance
+## Skills with a known license
 
-| Skill | License | Provenance / credit |
+Each skill folder holds its license text, except the five marketing skills, which share `.claude/skills/MARKETING_SKILLS_LICENSE`. Most of these were shortened or adapted for Cantos.
+
+| Skill | License | Source |
 | --- | --- | --- |
-| `impeccable` | Apache 2.0 | Declared in frontmatter: "Based on Anthropic's frontend-design skill." |
-| `ux-heuristics` | MIT | Declared in frontmatter (`author: wondelai`). Credits in the skill body: based on usability principles from Steve Krug (*Don't Make Me Think*) and Jakob Nielsen's *10 Usability Heuristics for User Interface Design* (Nielsen Norman Group). |
+| `content-strategy`, `copywriting`, `marketing-ideas`, `social`, `video` | MIT | Corey Haines, [marketingskills](https://github.com/coreyhaines31/marketingskills) |
+| `impeccable` | Apache 2.0 | Paul Bakaus, based on Anthropic's frontend-design skill |
+| `llm-writing`, `scene-construction` | Apache 2.0 | [creative-writing-skills](https://github.com/haowjy/creative-writing-skills), modified |
+| `motion-design` | MIT | LottieFiles |
+| `playwright-cli` | Apache 2.0 | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) |
+| `svg-design` | MIT | OpenData, [skills](https://github.com/tryopendata/skills) |
+| `ui-ux-pro-max` | MIT | Next Level Builder. The skill file declares nothing; its text matches the upstream repository |
+| `ux-heuristics` | MIT | Wondel.ai, [skills](https://github.com/wondelai/skills). Based on principles from Steve Krug and Jakob Nielsen |
+| `writing-plans` | MIT | Jesse Vincent, [superpowers](https://github.com/obra/superpowers), condensed |
 
-## Skills bundled as-is (no declared license, provenance unverified)
+## Skills bundled as-is (no declared license)
 
-The following skills ship without a license field in their `SKILL.md` frontmatter. They are bundled as-is and their provenance is unverified. Verify the original source and license before commercial reuse:
+These declare no license in their files. Some were written for this project and some were adapted from elsewhere, and their provenance was not verified one by one. Check the source before commercial reuse:
 
-- `ai-detect`
-- `design-sub-agent`
-- `design-taste-frontend`
-- `emil-design-eng` (encodes design philosophy attributed to Emil Kowalski; no license declared)
-- `full-output-enforcement`
-- `generate-daily-schedule`
-- `gpt-taste`
-- `grill-with-docs`
-- `high-end-visual-design`
-- `improve-codebase-architecture`
-- `market-research`
-- `minimalist-ui`
-- `motion-animations`
-- `name-session`
-- `nodejs-expert`
-- `playwright-cli`
-- `redesign-existing-projects`
-- `scroll-video`
-- `skill-builder`
-- `ui-refactor`
-- `ui-ux-pro-max`
-- `wrap`
-- `write-like-me`
+`ai-detect`, `comparison-lab`, `crawl4ai`, `design-taste-frontend`, `generate-daily-schedule`, `llm-council` (adapted from Andrej Karpathy's LLM Council), `local-llm`, `localdisplay`, `localsummary`, `motion-animations`, `red-pen`, `remotion-video`, `resm`, `skill-builder`, `wrap`, `write-like-me`.
 
-Several of these encode named methodologies or individuals' published philosophies (for example `emil-design-eng`, and the various design-taste skills). Naming a person or framework is attribution, not a license grant. If you redistribute or build a commercial product on top of these, trace each skill back to its origin and confirm you have the right to do so.
+Naming a person or a framework is attribution, not a license grant.
 
 ## Runtime and external services
 
-- **Claude Code** by Anthropic is the runtime. Cantos is an architecture pattern layered on top of it, not a fork.
-- Some tools and skills call external services that have their own terms (for example GPTZero for the optional AI-detection step, and the NVIDIA NIM Flux endpoint for image generation). Those services are not part of this template and are governed by their own terms of use.
+- The harness you run (Claude Code by Anthropic, Codex by OpenAI, Antigravity by Google, or another) is the runtime and has its own terms. Cantos is an architecture pattern on top of it, not a fork.
+- `tools/cantos/tmux_bridge_mcp_wrap.py` starts [tmux-bridge-mcp](https://github.com/howardpen9/tmux-bridge) (MIT), which is not bundled. `npx` downloads it if you turn that feature on.
+- Some tools and skills call services with their own terms: GPTZero for the optional AI-detection step, the NVIDIA NIM Flux endpoint for images, and OpenRouter for one seat of `llm-council`.
 
 ## Reporting
 

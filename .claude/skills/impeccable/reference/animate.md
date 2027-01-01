@@ -29,7 +29,7 @@ Analyze where motion would improve the experience:
    - Who's the audience? (Motion-sensitive users? Power users who want speed?)
    - What matters most? (One hero animation vs many micro-interactions?)
 
-If any of these are unclear from the codebase, STOP and call the AskUserQuestion tool to clarify.
+Read the answers from the code and the project's docs. Ask only when one is missing and the result depends on it.
 
 **CRITICAL**: Respect `prefers-reduced-motion`. Always provide non-animated alternatives for users who need them.
 
@@ -86,7 +86,6 @@ Add motion systematically across these categories:
 - **Focus flow**: Highlight path through form or workflow
 
 ### Delight Moments
-- **Empty states**: Subtle floating animations on illustrations
 - **Completed actions**: Confetti, check mark flourish, success celebrations
 - **Easter eggs**: Hidden interactions for discovery
 - **Contextual animation**: Weather effects, time-of-day themes, seasonal touches

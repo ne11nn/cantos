@@ -1,0 +1,3 @@
+/* plain: Cantos itself, or work with no visual identity. A project with its own look gets its own theme, not this one. */
+:root{--bg:#f4f5f3;--card:#fff;--ink:#17201c;--soft:#55605a;--line:#dde2dd;--accent:#1f6f54;--on-accent:#fff;--ok:#1f6f54;--tint:#e4ede7}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--card:#1d2320;--ink:#eef2ee;--soft:#a9b4ad;--line:#303833;--accent:#6fcfa8;--on-accent:#10201a;--ok:#2f8f6b;--tint:#26302b}}

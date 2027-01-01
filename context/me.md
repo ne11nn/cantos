@@ -2,7 +2,7 @@
 
 # About Me (template)
 
-This file is a placeholder. On first run, Cantos fills it via `workflows/cantos/first_run_setup.md`, then removes the marker above so setup never runs again.
+**Setup has not run yet.** This file is a placeholder. On first run, Cantos fills it via `workflows/cantos/first_run_setup.md`, then removes the marker above so setup never runs again.
 
 - **Name:** _TBD — filled during setup_
 - **What I do:** _TBD — your role, work, or what you're building (placeholder)_

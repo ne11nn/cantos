@@ -1,0 +1,10 @@
+# Project settings for Codex. They load only after you trust this project.
+#
+# No credentials here: this file is tracked. Sign-in, keys, model choice and other
+# machine-local settings belong in ~/.codex/config.toml.
+
+[shell_environment_policy]
+inherit = "core"
+
+[agents]
+max_concurrent_threads_per_session = 6

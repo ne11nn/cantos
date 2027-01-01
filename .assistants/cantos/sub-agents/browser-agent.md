@@ -1,6 +1,6 @@
 ---
 name: browser-agent
-description: General-purpose browser automation agent using playwright-cli. Use when a task requires real web interaction — navigating pages, clicking, filling forms, handling authentication, or extracting structured content that WebSearch cannot access. Do not use for simple information lookup; prefer WebSearch first.
+description: General-purpose browser automation agent using playwright-cli. Use when a task requires real web interaction — navigating pages, clicking, filling forms, handling authentication, or extracting structured content that a web search cannot reach. Do not use for simple information lookup; search the web first.
 tools: Bash
 model: sonnet
 memory: project
@@ -13,7 +13,7 @@ Before starting any task, check your memory for known patterns about the target 
 **Owner:** cantos
 **Invoked by:** Any assistant that needs interactive browser access — load `.assistants/cantos/sub-agents/browser-agent.md` and spawn with a task description
 **Purpose:** Execute general-purpose browser automation tasks via playwright-cli for any assistant that needs interactive web access
-**Requires:** the `playwright-cli` command on PATH. This is a separate tool from the `playwright` npm library: running `npm install` at the repo root provides `playwright` (for `tools/pylon/screenshot.mjs`) but NOT `playwright-cli`. Install it per `.claude/skills/playwright-cli/SKILL.md` → Installation before using this sub-agent.
+**Requires:** the `playwright-cli` command on PATH. This is a separate tool from the `playwright` npm library: running `npm install` at the repo root provides `playwright` (for `tools/pylon/screenshot.mjs`) but NOT `playwright-cli`. Install it per `.claude/skills/playwright-cli/SKILL.md` → Installation before using this sub-agent. If it is missing, see Rule 1.
 
 ---
 
@@ -38,7 +38,7 @@ Task result returned to the invoking assistant — format adapts to the task:
 
 ## Rules
 
-1. Always use `playwright-cli` commands — never raw Playwright API, Node scripts, or other browser tools
+1. Use `playwright-cli` commands when the command exists. If it does not, use headless Playwright from Node or Python, start Chromium with `--mute-audio`, and say so in the result. Rules 2 to 8 still hold, and your script writes its files into the project folder itself
 2. After every playwright command that generates output (snapshot, screenshot, console), immediately move any new files from `.playwright-cli/` root into `.playwright-cli/current/<project>/` — never leave files scattered in the root
 3. Take a snapshot after every navigation or significant interaction to verify page state before proceeding
 4. Use `state-save` / `state-load` for authenticated sessions when a session state file is provided
@@ -49,7 +49,7 @@ Task result returned to the invoking assistant — format adapts to the task:
 
 ## Does Not
 
-- Replace WebSearch for simple information lookup — use WebSearch first; escalate to playwright only when page interaction is required
+- Replace a web search for simple lookup. Search first, and use the browser only when the page needs interaction
 - Handle high-complexity, site-specific automation — those get dedicated sub-agents built to spec
 - Bypass bot detection, CAPTCHAs, or security mechanisms
 - Store credentials directly — accepts and outputs session state files only

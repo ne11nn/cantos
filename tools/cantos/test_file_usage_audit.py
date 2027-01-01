@@ -45,6 +45,31 @@ def test_iter_read_paths_missing_dir_is_empty():
     assert list(fua.iter_read_paths(Path("/no/such/dir/xyz"))) == []
 
 
+def test_worktree_path_counts_as_main_path():
+    p = fua.MAIN_CHECKOUT / ".claude/worktrees/some-branch/references/gotchas.md"
+    assert fua.rel_to_project(p) == "references/gotchas.md"
+    assert fua.rel_to_project(fua.PROJECT_ROOT / "references/gotchas.md") == "references/gotchas.md"
+    assert fua.rel_to_project("/elsewhere/references/gotchas.md") is None
+
+
+def test_date_range_spans_sessions():
+    with tempfile.TemporaryDirectory() as d:
+        dirp = Path(d)
+        for name, day in (("a", "20"), ("b", "23")):
+            (dirp / f"{name}.jsonl").write_text(
+                "not json\n" + json.dumps({"timestamp": f"2026-12-{day}T10:00:00Z"}) + "\n")
+        assert fua.session_date_range(dirp) == ("2026-12-20", "2026-12-23")
+
+
+def test_no_transcripts_exits_2():
+    real = fua.TRANSCRIPT_DIR
+    fua.TRANSCRIPT_DIR = Path("/no/such/dir/xyz")
+    try:
+        assert fua.main() == 2
+    finally:
+        fua.TRANSCRIPT_DIR = real
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

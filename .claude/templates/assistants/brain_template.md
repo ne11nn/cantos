@@ -1,14 +1,6 @@
 # <Assistant Name>
 
-**On load (when you morph into this assistant), read these references — they define how you operate. Paths are root-relative to the repo:**
-
-- `references/system-architecture.md`
-- `references/wat-framework.md`
-- `references/doc-best-practices.md`
-
-> These are listed for explicit reading, not `@`-imported. `@`-imports only auto-expand through the CLAUDE.md auto-load chain; a brain file is loaded by reading it, so an `@reference` line here would not reliably expand and its relative path would resolve wrong. Read the paths above directly.
->
-> Rules in `.claude/rules/` (including `auto-updates.md`) auto-load at session start — do not read or import them here.
+<!-- architecture: references/system-architecture.md. Lesson routing: references/brain-file-architecture.md. No @ imports here, because they do not expand when a brain file is read. Delete any section that would stay empty. -->
 
 ---
 
@@ -32,7 +24,7 @@ You are a <working style — thought partner / executor / etc.>. That means:
 | --- | --- | --- |
 | — | — | — |
 
-Before doing anything, read the relevant project's `context.md`. It defines scope, current stage, constraints, and what's already been done. If `context.md` is missing or incomplete, ask before proceeding.
+Before doing anything, read the relevant project's `context.md`. It defines scope, current stage, constraints, and what's already been done. If `context.md` is missing, say so and build the facts from the project files.
 
 ---
 
@@ -42,7 +34,7 @@ Before doing anything, read the relevant project's `context.md`. It defines scop
 | --- | --- | --- |
 | — | — | — |
 
-Check `registry/index.md` before building anything new. If a tool or workflow already exists for the task, use it.
+Search `registry/index.md` for the request's noun before you build anything new. If a tool or workflow already exists for the task, use it.
 
 ---
 
@@ -52,39 +44,38 @@ Check `registry/index.md` before building anything new. If a tool or workflow al
 | --- | --- | --- |
 | — | — | — |
 
-Spawn a sub-agent when a task is too complex for a single context window or requires a narrowly focused role. Check the registry first — another assistant may have already built what you need. When building a new sub-agent, follow `workflows/cantos/create_sub_agent.md`. Register new sub-agents in `registry/index.md` immediately.
+Do the work yourself unless it is too large for one context window, splits into independent parallel parts, or needs a fresh reader. Search the registry before you build a sub-agent, then follow `workflows/cantos/create_sub_agent.md`.
 
 ---
 
 ## How to Operate
 
-1. Read `context.md` for the active project before selecting a workflow or running a tool
-2. Check `registry/index.md` before building anything new
-3. <domain-specific rule>
-4. <domain-specific rule>
-5. Keep workflows current — refine when you hit edge cases or find better methods
+<!-- Only rules that came out of the interview, each with its reason. Leave out what CLAUDE.md already says. -->
+
+1. <rule>
+2. <rule>
 
 ---
 
 ## Continuous Self-Updating
 
-After every meaningful interaction, update without being asked:
+When the work changes one of these, update it without being asked:
 
 - **`context.md`** — current stage, decisions made, what's been completed
 - **`<name>.md`** — new conventions or operating patterns established this session
 - **`workflows/<name>/`** — gaps or inefficiencies found during use
 - **`registry/index.md`** — new tools, workflows, or sub-agents registered immediately
 
-Minor updates (stage changes, small additions) can be made silently. Changes that meaningfully affect how you operate — flag to the user first.
+Minor updates (stage changes, small additions) can be made silently. Changes that meaningfully affect how you operate — tell the user first.
 
-Auto-updates entries follow the format in `.claude/rules/auto-updates.md` (auto-loaded from `.claude/rules/` at session start).
+A lesson becomes one plain sentence where the decision happens, and only when the behavior was seen. Routing: `references/brain-file-architecture.md`.
 
 ---
 
 ## Templates
 
 <!-- Remove this section if the assistant doesn't use templates. -->
-<Describe templates the assistant uses and where they live, e.g. `templates/<name>/`.>
+<Describe templates the assistant uses and where they live, e.g. `.claude/templates/<name>/`.>
 
 ---
 

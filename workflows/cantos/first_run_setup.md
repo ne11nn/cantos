@@ -1,7 +1,7 @@
 # Workflow: First-Run Setup
 
 **Owner:** Cantos
-**References:** `references/doc-best-practices.md`, `workflows/cantos/create_assistant.md`
+**References:** `references/doc-best-practices.md`, `references/harnesses.md`, `workflows/cantos/create_assistant.md`
 **Objective:** Turn this generic clone of the template into the user's own personalized assistant system through a warm, thorough interview, then write the results into the system's own files.
 
 This is the very first thing Cantos runs on a fresh clone. The user has not configured anything yet. Treat them as a brand-new owner who may not know the system's vocabulary, and explain as you go.
@@ -18,7 +18,7 @@ This workflow runs IN PLACE on the user's own checkout — it is exempt from the
 
 ## The 95% Rule
 
-Do not write any file until you are ~95% confident you understand what the answer should be. If an answer is vague, ask one focused follow-up before moving on. A guessed profile that the user has to correct afterward is a failed interview, not a finished one. It is fine to batch related questions in one message — keep it conversational, not a robotic form.
+Do not write any file until you are ~95% confident you understand what the answer should be. If an answer is vague, ask one focused follow-up before moving on. A guessed profile that the user has to correct afterward is a failed interview, not a finished one. It is fine to batch related questions in one message. Keep it conversational, not a robotic form. If your harness has a question tool, use it for the choices.
 
 ---
 
@@ -86,10 +86,11 @@ Goal: fill the Tools and MCP sections of `context/work.md` so lyren and the othe
 
 Ask:
 
-1. Which MCP connectors have you connected, or plan to? Run through the list: Gmail, Google Calendar, Notion, Google Drive, GitHub. (lyren works only through connectors you've connected — nothing is assumed.)
-2. Do you use a task or project system? If yes, which one, and roughly how is it structured? (e.g. a Notion database with fields like priority, due date, status — list the fields and their options if you have a fixed schema.)
-3. Where does most of your work live? (Google Workspace, a local repo, a specific app)
-4. Which external services or APIs do you want the assistants to use? Name them only — e.g. "OpenAI", "an NVIDIA NIM key for image generation", "a Slack webhook". (optional — fine to skip.) **Never ask for, and never accept, the secret key value itself.** If the user starts to paste one, stop them: keys live in environment variables or a gitignored `.env` file (already covered by the template's `.gitignore`), never in chat or in any committed file. Record only the service name and what it's for; note where the key should live (env var name or `.env`) so the assistant that needs it knows where to look.
+1. Which coding harnesses do you use, or plan to: Claude Code, Codex, Antigravity, another? You already know the one you run in, so ask only about the others. (Cantos works in all of them from this one folder and shares memory between them.)
+2. Which MCP connectors have you connected, or plan to? Run through the list: Gmail, Google Calendar, Notion, Google Drive, GitHub. (lyren works only through connectors you've connected — nothing is assumed. A connector belongs to one harness, so note which.)
+3. Do you use a task or project system? If yes, which one, and roughly how is it structured? (e.g. a Notion database with fields like priority, due date, status — list the fields and their options if you have a fixed schema.)
+4. Where does most of your work live? (Google Workspace, a local repo, a specific app)
+5. Which external services or APIs do you want the assistants to use? Name them only — e.g. "OpenAI", "an NVIDIA NIM key for image generation", "a Slack webhook". (optional — fine to skip.) **Never ask for, and never accept, the secret key value itself.** If the user starts to paste one, stop them: keys live in environment variables or a gitignored `.env` file (already covered by the template's `.gitignore`), never in chat or in any committed file. Record only the service name and what it's for; note where the key should live (env var name or `.env`) so the assistant that needs it knows where to look.
 
 If they use a task system with a fixed schema, capture the field names and their option lists verbatim. lyren will reproduce that schema exactly when it creates tasks, so guessing here causes real errors. If they have no system yet, note that and move on — they can define one later.
 
@@ -136,7 +137,7 @@ Handling the answers:
 
 - **Keep** — no action; leave the brain file as is.
 - **Rename** — see Step 7 for the rename procedure (it touches several files).
-- **Remove** — confirm explicitly first ("Remove `pylon` entirely? You can't easily undo this."), then in Step 7 delete the assistant folder, its routing row, and its registry rows.
+- **Remove** — confirm explicitly first ("Remove `pylon`? Its files move to `archives/`."), then in Step 7 archive the assistant folder and take out its routing row and registry rows.
 - **Add** — offer to run `workflows/cantos/create_assistant.md`. Do that AFTER finishing the rest of setup (Steps 7–9) so the base system is configured first, then run the create-assistant interview as a clean follow-on. Don't interleave the two interviews.
 
 ---
@@ -162,7 +163,8 @@ Fill from Step 3 and Step 4 answers:
 
 - Schedule and daily rhythm (work/study hours, fixed commitments, when they focus)
 - Tools (where work lives — Workspace, repos, apps)
-- MCP servers connected (only the ones they actually named)
+- Harnesses in use (only the ones they actually named), and which machine runs Cantos
+- MCP servers connected (only the ones they actually named, with the harness each is set up in)
 - Task system and its schema, if any (field names and option lists verbatim)
 
 ### 7c — `.claude/rules/communication-style.md`
@@ -171,24 +173,28 @@ Update Tone, Format, and What to Avoid to match Step 5. Set how the assistants s
 
 ### 7d — Assistant changes (only if Step 6 produced any)
 
-An assistant's name is woven through prose, paths, registry rows, routing, and symlinks. A half-done rename or remove leaves dangling references that break routing later. Both procedures end with a repo-wide grep that must come back clean — that grep is the verification, not optional.
+An assistant's name is woven through prose, paths, registry rows, routing, and symlinks. A half-done rename or remove leaves dangling references that break routing later. Both procedures end with this search, which must come back clean. It leaves out history, generated copies and this workflow, whose starter table and examples keep the original names:
+
+```bash
+git grep -Iin "<name>" -- . ':!archives' ':!decisions' ':!memory' ':!.agents/rules' ':!.codex/agents' ':!workflows/cantos/first_run_setup.md'
+```
 
 **Rename** an assistant from `<old>` to `<new>`:
 
-1. **Map every reference first.** Run `grep -rIn "<old>" .` from the repo root (case-insensitive too: add `-i` if the name might be capitalized in prose). This is your worklist — every hit is something to update or consciously leave (e.g. an archived decision-log entry, which stays as written).
+1. **Map every reference first.** Run the search above for `<old>`. This is your worklist: update every hit.
 2. Rename the folder `.assistants/<old>/` → `.assistants/<new>/` and the brain file `<old>.md` → `<new>.md`. Update the brain file's heading and every self-reference inside it.
 3. Rename the assistant's owned directories if they exist: `tools/<old>/` → `tools/<new>/`, `workflows/<old>/` → `workflows/<new>/`. (Sub-agents move with the brain folder in step 2.)
 4. Update the Assistant Directory table in `CLAUDE.md` (the row's name and brain path) and every routing mention of `<old>` elsewhere in `CLAUDE.md`.
 5. Update `registry/index.md`: the assistant's row under Assistants, plus every Tools / Workflows / Sub-agents / References row whose path or owner contains `<old>`.
 6. Fix `.claude/agents/` symlinks. Any symlink whose target path contained `.assistants/<old>/...` now points nowhere — recreate it pointing at the new path (`ln -sf ../../.assistants/<new>/sub-agents/<file> .claude/agents/<hyphenated-name>.md`). Verify each with `ls -l .claude/agents/` (no broken/dangling links).
-7. Update remaining prose mentions from the step-1 worklist — other brain files, references, project contexts, this workflow's examples if relevant.
-8. **Re-grep to confirm.** Run `grep -rIn "<old>" .` again. The only acceptable remaining hits are intentional historical records (e.g. an append-only `decisions/log.md` line). Zero stray live references — paths, routing, registry rows, prose. If any unexpected hit remains, fix it before finishing.
+7. Update remaining prose mentions from the step-1 worklist — other brain files, references, project contexts, README.md.
+8. **Search again to confirm.** No hit may name the old assistant. A hit that is an ordinary word and not the assistant may stay.
 
 **Remove** an assistant named `<name>`:
 
 1. Confirm explicitly with the user first (Step 6 already prompts this) — removal archives several folders and is not a one-keystroke undo.
-2. **Map every reference first.** Run `grep -rIn "<name>" .` from the repo root. This is your removal worklist.
-3. Archive everything the assistant owns (never delete — see the Archives Rule in `CLAUDE.md`). Move to `archives/`:
+2. **Map every reference first.** Run the search above for `<name>`. This is your removal worklist.
+3. Archive everything the assistant owns (never delete — see Hard nevers in `CLAUDE.md`). Move to `archives/`:
    - the brain folder `.assistants/<name>/` (which carries its `sub-agents/`),
    - `tools/<name>/` if it exists,
    - `workflows/<name>/` if it exists.
@@ -196,9 +202,21 @@ An assistant's name is woven through prose, paths, registry rows, routing, and s
 5. Edit `CLAUDE.md`: delete its row from the Assistant Directory and remove every routing rule, example, or mention of `<name>`.
 6. Edit `registry/index.md`: remove every row it owns — its Assistants row, and any Tools, Workflows, and Sub-agents rows whose path or owner is `<name>`.
 7. Update any remaining prose mentions from the step-2 worklist (other brain files, references, project contexts).
-8. **Re-grep to confirm.** Run `grep -rIn "<name>" .` again. Live references in the working system (paths, routing, registry, symlinks, prose) must be gone; the only acceptable hits are inside `archives/` and append-only historical records. Nothing dangles.
+8. **Search again to confirm.** No hit may name the removed assistant. Nothing dangles.
 
 **Add** an assistant: defer to `workflows/cantos/create_assistant.md` after Step 9.
+
+### 7e — Refresh the generated copies
+
+Antigravity and Codex read generated copies of some of these files. After any edit in 7a to 7d, run:
+
+```bash
+python3 tools/cantos/sync_agent_rules.py
+python3 tools/cantos/sync_codex_agents.py
+python3 tools/cantos/system_health_check.py
+```
+
+Every line of the last command must read PASS, or WARN with a reason you can explain. Fix a FAIL before you go on. Never edit `.agents/rules/` or `.codex/agents/` by hand.
 
 Leave the base CLAUDE.md routing logic intact for any assistant kept as-is. Only edit routing for renames, removals, and additions.
 
@@ -222,7 +240,7 @@ Ask them to confirm or correct. If they correct anything, fix the relevant file 
 
 Once confirmed:
 
-1. **Remove the marker.** Delete the `<!-- SETUP-NOT-DONE -->` line from `context/me.md`. This is what stops setup from re-running. Confirm it's gone.
+1. **Remove the marker.** Delete the `<!-- SETUP-NOT-DONE -->` line from `context/me.md`. This is what stops setup from re-running. Confirm it's gone, then run `python3 tools/cantos/sync_agent_rules.py` again, so the copy Antigravity reads loses the line too.
 2. **Log the decision.** Append to `decisions/log.md`:
    ```
    - [YYYY-MM-DD] Ran first-run setup; configured for <user>.
@@ -231,7 +249,9 @@ Once confirmed:
 3. **Hand off.** Tell the user setup is complete and how to start:
    - Just describe what they need. Cantos routes it to the right assistant automatically.
    - Or address an assistant by name ("hi folio", "ask lyren to...") to go straight to it.
-   - Say `/wrap` at the end of a session to have the system update its own files.
+   - Cantos wraps a finished task by itself: it files the lessons and commits. They can also say `/wrap` at any time.
+   - They can open the same folder in another harness, and it knows about the earlier sessions. Codex asks them to approve the hooks the first time (`references/harnesses.md`).
+   - To keep Cantos on all day, reach it from a phone or schedule jobs, see `references/cloud-setup.md`.
    - Privacy reminder: this is now their personalized system with their own context and writing. Keep it in a PRIVATE repo and never push to the upstream public template. Raw writing-voice samples and their analysis stay local — they are gitignored by default.
 4. **Run create-assistant if requested.** If Step 6 asked for a new assistant, run `workflows/cantos/create_assistant.md` now, as a fresh follow-on.
 

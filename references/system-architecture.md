@@ -1,139 +1,73 @@
 # System Architecture
 
-How the Cantos system is structured. Every assistant should know this.
+How the Cantos system is built. `CLAUDE.md` holds the rules, and this file is the map.
 
----
+## The design in six facts
 
-## The Orchestrator
+1. **One instruction file for every harness.** `AGENTS.md` is a symlink to `CLAUDE.md`. Claude Code, Codex, Antigravity and other tools read the same rules, skills and memory. How each one loads them: `references/harnesses.md`.
+2. **One orchestrator.** Cantos reads each request and hands it to the assistant that owns the domain.
+3. **Little loads at the start.** `CLAUDE.md`, the rules, the user's context and the recent sessions load every time. Everything else loads when it is needed.
+4. **Each instruction exists once.** Other files point to it.
+5. **Every harness shares one memory.** A session in one tool can see what a session in another tool did.
+6. **Scripts check the files.** `tools/cantos/system_health_check.py` finds broken paths, missing registry rows and stale copies, so nobody has to remember them.
 
-**Cantos** is the orchestrator. It reads every incoming request, identifies the right assistant, and hands off. Cantos does not execute tasks itself.
+## Orchestrator and assistants
 
-Two modes:
+Cantos works in two modes.
 
-- **Morph** — for single-domain tasks. Cantos morphs into the right assistant and goes dormant. The assistant runs the rest of the session.
-- **Orchestrate** — for multi-domain tasks with parallel workstreams. Cantos stays active, spawns assistants as sub-processes, collects their outputs, and synthesizes.
+- **Morph** for one domain. The session becomes that assistant until it ends.
+- **Orchestrate** for several domains that can run in parallel. Cantos stays active, starts an assistant per stream, and combines the results.
 
-When you are loaded, Cantos has already handed off. You own the session from that point.
+| Assistant | Role |
+| --- | --- |
+| cantos | Routes requests and maintains the instruction files |
+| folio | Research, arguments, drafts, citations, writing in the user's voice |
+| lyren | Email, calendar, tasks and admin through connectors. Drafts first |
+| pylon | Web apps, sites, games, extensions, deployments |
 
----
+Brain files are at `.assistants/<name>/<name>.md`. An assistant handles its whole domain. When a task is too large for one context, it starts its own sub-agents. To add an assistant, follow `workflows/cantos/create_assistant.md`.
 
-## Assistants
+## Where things live
 
-Assistants live in `.assistants/<name>/`. Each has a brain file at `.assistants/<name>/<name>.md`.
-
-| Assistant | Role | Status |
+| What | Location | Loads |
 | --- | --- | --- |
-| cantos | Orchestrator and system architect — routes requests, owns structural health of every instruction file | Active |
-| folio | Research, source finding, argument building, drafting, citations, AI-detection and humanizing | Active |
-| lyren | Executive assistant — email, calendar, tasks, admin via MCP connectors; always drafts before sending or changing anything | Active |
-| pylon | Engineer — web apps, sites, games, browser extensions, deployments; builds, self-iterates against screenshots and tests, ships finished work | Active |
+| Rules for everyone | `CLAUDE.md`, `.claude/rules/` | Every session |
+| User profile and work context | `context/me.md`, `context/work.md` | Every session |
+| Recent sessions | `context/recent-sessions.md` | Every session |
+| Assistant brains | `.assistants/<name>/<name>.md` | On morph |
+| Skills | `.claude/skills/<name>/SKILL.md` | On `/name` or keywords |
+| Workflows | `workflows/<owner>/` | When a task matches |
+| Sub-agents | `.assistants/<owner>/sub-agents/` | When started |
+| Tools | `tools/<owner>/` | When run |
+| References | `references/` | On demand, by the "Consult when" column |
+| Templates | `.claude/templates/` | When a file is made from one |
+| Index of all of these | `registry/index.md` | Searched, not read whole |
 
-When a new assistant is added, it appears in `.assistants/` and is registered in `registry/index.md`. Check there for the current list.
+All of them are shared. Any assistant may use another's tool, workflow or sub-agent. Search the registry before you build something, and add a row in the same edit when you do.
 
-Assistants are capable end-to-end. Folio handles an entire research project — sourcing through final draft. When a task exceeds a single context window, the assistant spawns its own sub-agents internally. That complexity stays inside the assistant.
+A skill is self-contained, and a keyword or a slash command starts it. A workflow is a longer procedure that takes its details from a project's `context.md`. See `references/wat-framework.md`.
 
----
+## Memory
 
-## Sub-agents
-
-Sub-agents are specialized processes spawned by an assistant when a task is too large or requires a distinct domain. They live inside the owning assistant's folder:
-
-```
-.assistants/<name>/sub-agents/<sub-agent-name>.md
-```
-
-Sub-agents are not private. If one built for folio would help another assistant, it is listed in `registry/index.md` and can be loaded by any assistant by its full path.
-
-Full convention in `.claude/rules/sub-agents.md`.
-
----
-
-## The Registry
-
-`registry/index.md` is the master lookup table for everything built in the system:
-
-- Assistants — brain path, status, owned projects
-- Tools — path, owning assistant, accessible by
-- Workflows — path, owning assistant, accessible by
-- Sub-agents — path, owning assistant, accessible by
-
-**Check the registry before building anything new.** If something viable already exists, load and reuse it. When you build something new, register it immediately.
-
----
-
-## Shared Resources
-
-All shared resources are accessible to any assistant or Cantos:
-
-| Resource type | Location | Purpose |
-| --- | --- | --- |
-| Tools | `tools/<assistant>/` | Execution scripts (any language: Python, PowerShell, Bash, etc.) |
-| Workflows | `workflows/<assistant>/` | Markdown SOPs |
-| Skills | `.claude/skills/` | Invocable task instructions and reasoning patterns — can make tool calls and produce file output |
-| Templates | `templates/<assistant>/` | Document templates |
-| References | `references/` | Shared architecture docs (this file) |
-
-Skills and workflows differ in scope and invocation. Skills are self-contained, invoked via `/slash-command` or keywords, and designed for single-context tasks. Workflows are multi-step execution sequences parameterized by project context, referenced explicitly by assistants. Both can call tools and produce output.
-
-**Browser automation — two-layer system:**
-
-- **Layer 1 — skill:** `.claude/skills/playwright-cli/SKILL.md` contains reference documentation for how to operate playwright-cli commands (navigate, click, fill, capture screenshots, manage sessions, etc.). This is the instruction layer — it tells *how* to use the tool.
-- **Layer 2 — sub-agent:** `.assistants/cantos/sub-agents/browser-agent.md` is the execution wrapper. It uses the playwright-cli skill to accomplish browser tasks on behalf of any assistant. This is what gets spawned when an assistant needs interactive web access.
-
-These serve different purposes. The skill documents the tool; the sub-agent is the agent that applies it. Do not treat them as duplicates.
-
-Specialized browser automations (site-specific, high-complexity) should get their own dedicated sub-agents built on top of the playwright-cli skill. Use WebSearch for simple information lookup; escalate to playwright only when real page interaction is needed.
-
-**Playwright output files:** playwright-cli writes session artifacts (snapshots, console logs, screenshots, traces) to `.playwright-cli/` in the current working directory. This folder is gitignored. Per `browser-agent.md`, files must be moved from `.playwright-cli/` root into `.playwright-cli/current/<project>/` immediately after each playwright command — never leave artifacts scattered in the root. The `.playwright-cli/` folder is transient; nothing in it should be committed to git.
-
----
+- **Sessions.** At the end of a task, `tools/cantos/session_log.py` writes one entry to `memory/sessions/` and refreshes `context/recent-sessions.md`. Any harness can read it.
+- **Projects.** `projects/<name>/context.md` holds the state of a project. Its `## Active Issues` block lists the open threads (`references/project-memory.md`).
+- **Decisions.** `decisions/log.md` is append-only, and the latest entry wins.
+- **Lessons.** `/wrap` puts each lesson in the file where the next session will meet it (`references/brain-file-architecture.md`).
 
 ## Projects
 
-Projects live in `projects/`. Projects span every domain — research and writing, engineering, admin, and business experiments — so the `context.md` format is not fixed. The owning assistant expands it based on what the project actually needs. Each `context.md` is the source of truth for:
+Projects live in `projects/<name>/`. A writing project tracks a thesis and sources, and an engineering project tracks a stack and ports, so only `context.md` is fixed. Read it first. Never write one project's output into another's folder.
 
-- What the project is and its current stage
-- Output constraints (rubric, spec, deadline, submission or deployment format)
-- An `## Active Issues` block — the working set of open threads (convention in `references/project-memory.md`)
-- Any project-specific notes, sources, or technical detail
+## Browser work
 
-A writing project tracks thesis, citation format, and sources; an engineering project tracks stack, ports, and bugs. Projects define their own structure beyond `context.md` based on what they actually need — don't assume a project has a `sources/` or `drafts/` folder. Check `context.md` first.
+`.claude/skills/playwright-cli/SKILL.md` explains the commands. `.assistants/cantos/sub-agents/browser-agent.md` is a sub-agent that uses them for any assistant. Search the web first, and use a browser only when a page needs interaction. Session files go to `.playwright-cli/`, which git ignores.
 
-**Never mix outputs across projects.** All tool outputs write to the correct project subfolder.
+## File conventions
 
----
+- `.env` holds keys. It is never committed, and no key appears anywhere else.
+- `.tmp/` holds intermediate output that a command can make again.
+- `archives/` holds retired material. Nothing that a person wrote is deleted.
 
-## File Conventions
+## A living system
 
-- `.env` — API keys and credentials. Never commit. Never hardcode keys anywhere else.
-- `.tmp/` — intermediate outputs. Regenerable and disposable.
-- `archives/` — nothing is deleted. Outdated material moves here.
-- `decisions/log.md` — all meaningful decisions. Append-only.
-
----
-
-## Context Files
-
-`context/` contains the user's profile and work context. These are loaded by Cantos at the start of every session. You don't need to reload them yourself unless you need a specific detail.
-
-- `context/me.md` — who the user is, roles, standing priorities and interests
-- `context/work.md` — schedule, tools, task system, MCP connectors connected
-
-Active work and priorities are not tracked in a single `context/` file. Each project's open threads live in its `## Active Issues` block inside `projects/<name>/context.md` (convention in `references/project-memory.md`), which loads when that project is active. Standing priorities live in `context/me.md`.
-
----
-
-## Living System
-
-This system is never finished. Every assistant, workflow, tool, sub-agent, and reference doc should get better through use — not sit static after it's first written.
-
-The expectation, for every part of the system:
-
-- **Errors** — when something breaks, fix the root cause and update the relevant file so it can't break the same way again
-- **Feedback** — when the user corrects or redirects, update the relevant file immediately; don't carry a mental note, write it down
-- **Usage** — when you notice a better approach during a task, update the workflow or tool after the task; don't defer
-- **Patterns** — when the same type of task keeps coming up, surface it and propose systematizing it
-
-No file is sacred. Every `.md`, every `.py`, every workflow is a working draft that improves through contact with real work. Stale files cause bad decisions — keeping things current is part of every assistant's job, not optional cleanup.
-
-Minor updates (stage changes, small corrections) can be made silently. Changes that meaningfully affect system behavior — flag to the user first, then update.
+Each session leaves the system a little better. When something breaks, fix the cause and the file that allowed it. When the user corrects you, update the right file in the same session. When a request comes back a third time, offer to make it a workflow or a skill. Make small corrections silently, and tell the user before you change how the system behaves.
