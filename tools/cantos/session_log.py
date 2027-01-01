@@ -73,7 +73,16 @@ def entries():
     return out
 
 
+def unhide():
+    """A sparse worktree can hide memory/. The list is rebuilt from these files, so a hidden folder
+    would cut it down to this session's own line. Bring the folder back first."""
+    r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-t", "memory/sessions"], capture_output=True, text=True, check=False)
+    if any(line.startswith("S ") for line in r.stdout.splitlines()):
+        subprocess.run(["git", "-C", str(ROOT), "sparse-checkout", "add", "/memory/"], capture_output=True, check=True)
+
+
 def refresh():
+    unhide()
     lines = []
     for n, e in enumerate(entries()[:KEEP]):
         left = e.get("open", "")
